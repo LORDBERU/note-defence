@@ -144,7 +144,21 @@ export const LEVELS = [
       { type: 'rift_cube', spots: [{ x: 710, y: 195 }, { x: 430, y: 340 }, { x: 600, y: 265 }], offset: 1.5 },
     ],
   },
-  { id: 10, name: 'Core Finale', bpm: 160, travelTime: 1.45, noteCount: 52, accent: '#f7ff58', bgTop: '#242309' },
+  {
+    id: 10,
+    name: 'Final Symphony',
+    theme: 'final_symphony',
+    bpm: 160,
+    travelTime: 1.45,
+    noteCount: 52,
+    accent: '#f7ff58',
+    bgTop: '#240a3d',
+    boss: true,
+    dualSides: true,
+    rapidAttacks: true,
+    curvedProjectiles: true,
+    obstacles: [],
+  },
 ];
 
 export function buildLevelChart(level) {

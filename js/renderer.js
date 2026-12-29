@@ -161,6 +161,12 @@ export class Renderer {
       state.musician.draw(ctx, pulse, level ? level.accent : '#38e8ff');
     }
 
+    // Final Symphony Boss + Boss Health Bar
+    if (level && level.boss) {
+      this._drawBoss(ctx, w - 135, 255 + Math.sin(animTime * 2.2) * 14, animTime, pulse);
+      this._drawBossHpBar(ctx, w, state.bossHp ?? 100, state.bossMaxHp ?? 100);
+    }
+
     // Attacking musical notes
     for (const note of state.notes) {
       if (!note.alive) continue;
@@ -466,6 +472,17 @@ export class Renderer {
       ctx.setLineDash([]);
       ctx.restore();
       return;
+    } else if (theme === 'final_symphony') {
+      // Dramatic cosmic arena rays
+      ctx.save();
+      const grad = ctx.createRadialGradient(w * 0.72, 230, 30, w * 0.72, 230, 380);
+      grad.addColorStop(0, 'rgba(255, 79, 163, 0.35)');
+      grad.addColorStop(0.5, 'rgba(124, 108, 255, 0.18)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+      return;
     } else if (theme === 'festival') {
       // Ferris wheel silhouette in background
       ctx.save();
@@ -591,6 +608,98 @@ export class Renderer {
       ctx.lineTo(w - 28, y);
       ctx.stroke();
     }
+    ctx.restore();
+  }
+
+  _drawBoss(ctx, x, y, time, pulse) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    // Energy wings
+    const wingFlap = Math.sin(time * 4.5) * 12;
+    ctx.fillStyle = 'rgba(168, 85, 247, 0.55)';
+    ctx.strokeStyle = '#ff4fa3';
+    ctx.lineWidth = 3;
+    ctx.shadowColor = '#ff4fa3';
+    ctx.shadowBlur = 22 + pulse * 10;
+
+    ctx.beginPath();
+    ctx.moveTo(-20, -20);
+    ctx.quadraticCurveTo(-110, -110 + wingFlap, -95, -10);
+    ctx.quadraticCurveTo(-70, 20, -20, 10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(20, -20);
+    ctx.quadraticCurveTo(110, -110 + wingFlap, 95, -10);
+    ctx.quadraticCurveTo(70, 20, 20, 10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Armored torso
+    ctx.fillStyle = '#241442';
+    ctx.strokeStyle = '#f7ff58';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(-42, -52, 84, 96, 18);
+    ctx.fill();
+    ctx.stroke();
+
+    // Crown / helmet
+    ctx.fillStyle = '#f7ff58';
+    ctx.beginPath();
+    ctx.moveTo(-34, -52);
+    ctx.lineTo(-20, -82);
+    ctx.lineTo(0, -64);
+    ctx.lineTo(20, -82);
+    ctx.lineTo(34, -52);
+    ctx.closePath();
+    ctx.fill();
+
+    // Glowing eyes
+    ctx.fillStyle = '#ff4f6d';
+    ctx.fillRect(-24, -30, 16, 8);
+    ctx.fillRect(8, -30, 16, 8);
+
+    // Pulsing symphony core
+    ctx.fillStyle = '#38e8ff';
+    ctx.beginPath();
+    ctx.arc(0, 8, 16 + pulse * 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  _drawBossHpBar(ctx, w, hp, maxHp) {
+    const barW = 340;
+    const barH = 14;
+    const x = (w - barW) / 2;
+    const y = 64;
+    const ratio = Math.max(0, Math.min(1, maxHp > 0 ? hp / maxHp : 0));
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(10, 6, 28, 0.85)';
+    ctx.strokeStyle = '#f7ff58';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(x, y, barW, barH, 7);
+    ctx.fill();
+    ctx.stroke();
+
+    const grad = ctx.createLinearGradient(x, y, x + barW, y);
+    grad.addColorStop(0, '#ff4f6d');
+    grad.addColorStop(1, '#f7ff58');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.roundRect(x + 2, y + 2, (barW - 4) * ratio, barH - 4, 5);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 11px "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('MAESTRO BOSS', w / 2, y - 6);
     ctx.restore();
   }
 

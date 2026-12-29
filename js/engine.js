@@ -26,6 +26,8 @@ export class GameEngine {
     this.maxCombo = 0;
     this.hp = CONFIG.MAX_HP;
     this.shieldEnergy = 100;
+    this.bossHp = 100;
+    this.bossMaxHp = 100;
     this.hits = 0;
     this.misses = 0;
 
@@ -59,6 +61,8 @@ export class GameEngine {
     this.maxCombo = 0;
     this.hp = CONFIG.MAX_HP;
     this.shieldEnergy = 100;
+    this.bossMaxHp = found.boss ? found.noteCount * 2 : 100;
+    this.bossHp = this.bossMaxHp;
     this.hits = 0;
     this.misses = 0;
 
@@ -108,6 +112,9 @@ export class GameEngine {
         this.combo += 1;
         this.maxCombo = Math.max(this.maxCombo, this.combo);
         this.score += isPerfect ? CONFIG.SCORES.PERFECT : CONFIG.SCORES.GOOD;
+        if (this.level.boss) {
+          this.bossHp = Math.max(0, this.bossHp - (isPerfect ? 2 : 1));
+        }
         if (isPerfect) {
           this.shieldEnergy = Math.min(100, this.shieldEnergy + 8);
         }
@@ -164,6 +171,9 @@ export class GameEngine {
       this.combo += 1;
       this.maxCombo = Math.max(this.maxCombo, this.combo);
       this.score += isPerfect ? CONFIG.SCORES.PERFECT : CONFIG.SCORES.GOOD;
+      if (this.level.boss) {
+        this.bossHp = Math.max(0, this.bossHp - (isPerfect ? 2 : 1));
+      }
       if (isPerfect) {
         this.shieldEnergy = Math.min(100, this.shieldEnergy + 10);
       }

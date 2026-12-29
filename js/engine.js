@@ -25,6 +25,7 @@ export class GameEngine {
     this.combo = 0;
     this.maxCombo = 0;
     this.hp = CONFIG.MAX_HP;
+    this.shieldEnergy = 100;
     this.hits = 0;
     this.misses = 0;
 
@@ -57,18 +58,14 @@ export class GameEngine {
     this.combo = 0;
     this.maxCombo = 0;
     this.hp = CONFIG.MAX_HP;
+    this.shieldEnergy = 100;
     this.hits = 0;
     this.misses = 0;
 
     this.mode = 'playing';
     this.musician.setState('idle');
     this.ui.showPlaying(this.level.id);
-    this.ui.updateHud({
-      level: this.level.id,
-      score: this.score,
-      combo: this.combo,
-      hp: this.hp,
-    });
+    this._syncHud();
   }
 
   togglePause() {
@@ -92,6 +89,7 @@ export class GameEngine {
   handleLanePress(lane) {
     if (this.mode !== 'playing') return;
     this.laneFlashes[lane] = 1;
+    this.shieldEnergy = Math.max(0, this.shieldEnergy - 6);
 
     // Find closest unresolved note in lane
     let bestNote = null;
@@ -115,6 +113,9 @@ export class GameEngine {
       this.combo += 1;
       this.maxCombo = Math.max(this.maxCombo, this.combo);
       this.score += isPerfect ? CONFIG.SCORES.PERFECT : CONFIG.SCORES.GOOD;
+      if (isPerfect) {
+        this.shieldEnergy = Math.min(100, this.shieldEnergy + 10);
+      }
 
       this.audio.playHit(isPerfect ? 'PERFECT' : 'GOOD', lane);
       this.musician.setState('blocking', 0.28, bestNote.color);
@@ -153,6 +154,8 @@ export class GameEngine {
       score: this.score,
       combo: this.combo,
       hp: Math.max(0, this.hp),
+      shield: Math.max(0, this.shieldEnergy),
+      timer: this.songTime,
     });
   }
 
@@ -181,6 +184,8 @@ export class GameEngine {
     if (this.mode !== 'playing') return;
 
     this.songTime += dt;
+    this.shieldEnergy = Math.min(100, this.shieldEnergy + dt * 12);
+    this._syncHud();
 
     // Beat metronome pulse
     const beatIndex = Math.floor(this.songTime / (60 / this.level.bpm));

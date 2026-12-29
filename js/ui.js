@@ -6,7 +6,9 @@ export class UIController {
     this.hudLevel = document.getElementById('hud-level');
     this.hudScore = document.getElementById('hud-score');
     this.hudCombo = document.getElementById('hud-combo');
+    this.hudTimer = document.getElementById('hud-timer');
     this.hudHpFill = document.getElementById('hud-hp-fill');
+    this.hudShieldFill = document.getElementById('hud-shield-fill');
 
     this.overlayMenu = document.getElementById('overlay-menu');
     this.overlayLevels = document.getElementById('overlay-levels');
@@ -132,10 +134,14 @@ export class UIController {
     this.overlayResult.classList.remove('hidden');
   }
 
-  updateHud({ level, score, combo, hp }) {
+  updateHud({ level, score, combo, hp, shield = 100, timer = 0 }) {
     this.hudLevel.textContent = String(level);
     this.hudScore.textContent = String(score);
     this.hudCombo.textContent = `${combo}x`;
+    const mins = Math.floor(timer / 60);
+    const secs = Math.floor(timer % 60);
+    this.hudTimer.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
     this.hudHpFill.style.width = `${Math.max(0, Math.min(100, hp))}%`;
+    this.hudShieldFill.style.width = `${Math.max(0, Math.min(100, shield))}%`;
   }
 }

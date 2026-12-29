@@ -28,23 +28,17 @@ export class Renderer {
     const h = CONFIG.CANVAS_HEIGHT;
     const level = state.level;
 
-    // Background gradient
+    // Stage concert background
     const bg = ctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, level ? level.bgTop : '#0d1b3a');
-    bg.addColorStop(1, '#050712');
+    bg.addColorStop(0, level ? level.bgTop : '#120f38');
+    bg.addColorStop(0.55, '#1d144d');
+    bg.addColorStop(1, '#09061d');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
     // Subtle beat pulse grid
     const pulse = state.beatPulse || 0;
-    ctx.strokeStyle = `rgba(255,255,255,${0.03 + pulse * 0.05})`;
-    ctx.lineWidth = 1;
-    for (let x = 0; x < w; x += 60) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, h);
-      ctx.stroke();
-    }
+    this._drawConcertStage(ctx, w, h, pulse, level ? level.accent : '#38e8ff');
 
     // Lanes
     for (let i = 0; i < CONFIG.LANE_COUNT; i++) {
@@ -153,5 +147,127 @@ export class Renderer {
       ctx.fillText(ft.text, ft.x, ft.y);
     }
     ctx.globalAlpha = 1;
+  }
+
+  _drawConcertStage(ctx, w, h, pulse, accent) {
+    // Giant glowing neon musical note backdrop behind stage
+    ctx.save();
+    ctx.font = '800 220px "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.strokeStyle = 'rgba(255, 79, 163, 0.22)';
+    ctx.lineWidth = 6;
+    ctx.shadowColor = '#ff4fa3';
+    ctx.shadowBlur = 28 + pulse * 16;
+    ctx.strokeText('♫', w * 0.5, 220);
+    ctx.restore();
+
+    // Overhead concert spotlights (blue & magenta cones)
+    const spots = [
+      { x: w * 0.22, color: 'rgba(56, 232, 255, 0.16)', spread: 140 },
+      { x: w * 0.45, color: 'rgba(120, 145, 255, 0.18)', spread: 170 },
+      { x: w * 0.62, color: 'rgba(255, 79, 163, 0.15)', spread: 150 },
+      { x: w * 0.82, color: 'rgba(56, 232, 255, 0.14)', spread: 140 },
+    ];
+    for (const s of spots) {
+      ctx.save();
+      const grad = ctx.createLinearGradient(s.x, 0, s.x, h * 0.88);
+      grad.addColorStop(0, s.color);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(s.x - 18, 0);
+      ctx.lineTo(s.x + 18, 0);
+      ctx.lineTo(s.x + s.spread, h * 0.9);
+      ctx.lineTo(s.x - s.spread, h * 0.9);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Back stage truss bar & lights
+    ctx.fillStyle = '#0e0b26';
+    ctx.fillRect(0, 62, w, 10);
+    for (let x = 90; x < w; x += 130) {
+      ctx.fillStyle = x % 260 === 0 ? '#ff4fa3' : '#38e8ff';
+      ctx.beginPath();
+      ctx.arc(x, 72, 6 + pulse * 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Stage floor perspective
+    const floorGrad = ctx.createLinearGradient(0, h - 140, 0, h);
+    floorGrad.addColorStop(0, '#2a2266');
+    floorGrad.addColorStop(1, '#120d30');
+    ctx.fillStyle = floorGrad;
+    ctx.fillRect(0, h - 130, w, 130);
+
+    // Stage floor rim glow
+    ctx.strokeStyle = accent;
+    ctx.globalAlpha = 0.45 + pulse * 0.25;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, h - 130);
+    ctx.lineTo(w, h - 130);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // Background speaker stacks (left & right of stage)
+    this._drawSpeakerStack(ctx, 28, h - 295, 58, 165, pulse);
+    this._drawSpeakerStack(ctx, w - 86, h - 295, 58, 165, pulse);
+    this._drawSpeakerStack(ctx, w - 165, h - 225, 48, 95, pulse);
+
+    // Lit podium ring beneath musician
+    ctx.save();
+    ctx.fillStyle = 'rgba(255, 224, 150, 0.22)';
+    ctx.strokeStyle = '#ffdf8e';
+    ctx.lineWidth = 2.5;
+    ctx.shadowColor = '#ffdf8e';
+    ctx.shadowBlur = 16 + pulse * 10;
+    ctx.beginPath();
+    ctx.ellipse(88, 366, 56, 13, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Foreground cheering crowd silhouettes
+    ctx.fillStyle = 'rgba(6, 4, 18, 0.88)';
+    for (let x = -10; x < w + 30; x += 48) {
+      if (x > 210 && x < w - 210) continue; // keep center stage unobstructed
+      const headY = h - 26 - ((x * 13) % 18);
+      ctx.beginPath();
+      ctx.arc(x, headY, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(x - 20, headY + 12, 40, 36);
+    }
+  }
+
+  _drawSpeakerStack(ctx, x, y, width, height, pulse) {
+    ctx.save();
+    ctx.fillStyle = '#1b1d3d';
+    ctx.strokeStyle = '#5c6bc0';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(x, y, width, height, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    const coneCount = height > 120 ? 2 : 1;
+    const step = height / (coneCount + 1);
+    for (let i = 1; i <= coneCount; i++) {
+      const cy = y + step * i;
+      const r = Math.min(width * 0.3, 18) + pulse * 2.5;
+      ctx.fillStyle = '#2d336b';
+      ctx.beginPath();
+      ctx.arc(x + width / 2, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#8be9fd';
+      ctx.globalAlpha = 0.45 + pulse * 0.35;
+      ctx.beginPath();
+      ctx.arc(x + width / 2, cy, r * 0.38, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
   }
 }

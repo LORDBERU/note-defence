@@ -51,6 +51,71 @@ export class AudioManager {
     gain.connect(this.ctx.destination);
     osc.start(now);
     osc.stop(now + 0.11);
+
+    // Subtle background synth bass pulse
+    if (isAccent) {
+      const bass = this.ctx.createOscillator();
+      const bGain = this.ctx.createGain();
+      bass.type = 'triangle';
+      bass.frequency.setValueAtTime(110, now);
+      bGain.gain.setValueAtTime(Math.max(0.0001, this._gainScale(0.06)), now);
+      bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      bass.connect(bGain);
+      bGain.connect(this.ctx.destination);
+      bass.start(now);
+      bass.stop(now + 0.24);
+    }
+  }
+
+  playAttack() {
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(420, now);
+    osc.frequency.exponentialRampToValueAtTime(180, now + 0.05);
+    gain.gain.setValueAtTime(Math.max(0.0001, this._gainScale(0.03)), now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.07);
+  }
+
+  playShield() {
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(280, now);
+    osc.frequency.exponentialRampToValueAtTime(560, now + 0.08);
+    gain.gain.setValueAtTime(Math.max(0.0001, this._gainScale(0.07)), now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.1);
+  }
+
+  playVictory() {
+    if (!this.ctx) return;
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    const now = this.ctx.currentTime;
+    notes.forEach((freq, i) => {
+      const start = now + i * 0.11;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(Math.max(0.0001, this._gainScale(0.16)), start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.3);
+    });
   }
 
   playHit(quality = 'PERFECT', laneIndex = 0) {

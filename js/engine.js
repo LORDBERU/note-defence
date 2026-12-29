@@ -93,6 +93,7 @@ export class GameEngine {
   handleShieldPress() {
     if (this.mode !== 'playing') return;
     this.shieldEnergy = Math.max(0, this.shieldEnergy - 6);
+    this.audio.playShield();
 
     // Block all incoming notes currently inside the timing window (both front & back!)
     let blockedAny = false;
@@ -223,6 +224,9 @@ export class GameEngine {
   _finishLevel(cleared) {
     this.mode = cleared ? 'complete' : 'gameover';
     this.musician.setState(cleared ? 'victory' : 'defeated');
+    if (cleared) {
+      this.audio.playVictory();
+    }
     const total = this.hits + this.misses;
     const accuracy = total > 0 ? Math.round((this.hits / total) * 100) : 0;
     this.ui.showResult({
@@ -260,6 +264,7 @@ export class GameEngine {
     for (const item of this.chart) {
       if (!item.spawned && this.songTime >= item.hitTime - this.level.travelTime) {
         item.spawned = true;
+        this.audio.playAttack();
         this.notes.push(
           new NoteEntity(
             item.id,

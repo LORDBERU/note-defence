@@ -72,6 +72,12 @@ export class Renderer {
         } else if (ob.type === 'asteroid') {
           const floatY = ob.y + Math.sin(animTime * 1.2 + ob.x) * 12;
           this._drawAsteroid(ctx, ob.x, floatY, ob.radius, animTime * ob.speed);
+        } else if (ob.type === 'rune_pillar') {
+          const alpha = 0.15 + 0.85 * Math.max(0, Math.sin(animTime * 1.6 + ob.phase));
+          this._drawRunePillar(ctx, ob.x, ob.y, ob.width, ob.height, alpha, pulse);
+        } else if (ob.type === 'trap') {
+          const active = Math.sin(animTime * 2.4 + ob.phase) > 0.35;
+          this._drawHiddenTrap(ctx, ob.x, ob.y, active, animTime);
         } else if (ob.type === 'saw') {
           this._drawRotatingSaw(ctx, ob.x, ob.y, ob.radius, animTime);
         } else if (ob.type === 'fire') {
@@ -338,6 +344,43 @@ export class Renderer {
       ctx.stroke();
       ctx.restore();
       return;
+    } else if (theme === 'mystic_temple') {
+      // Ancient temple stone archway & warm glowing torches
+      ctx.save();
+      ctx.fillStyle = '#33204a';
+      ctx.strokeStyle = '#c084fc';
+      ctx.lineWidth = 2;
+      ctx.fillRect(180, 120, 44, h - 250);
+      ctx.fillRect(740, 120, 44, h - 250);
+      ctx.strokeRect(180, 120, 44, h - 250);
+      ctx.strokeRect(740, 120, 44, h - 250);
+
+      // Torches
+      const torches = [202, 762];
+      for (const tx of torches) {
+        ctx.fillStyle = '#ff9f43';
+        ctx.shadowColor = '#ffbe3d';
+        ctx.shadowBlur = 22 + pulse * 12;
+        ctx.beginPath();
+        ctx.arc(tx, 108, 12 + Math.sin(animTime * 9 + tx) * 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Glowing mystic rune circle on back wall
+      ctx.save();
+      ctx.strokeStyle = 'rgba(192, 132, 252, 0.35)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(w * 0.5, 225, 102, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.font = '700 44px "Segoe UI", sans-serif';
+      ctx.fillStyle = 'rgba(255, 190, 61, 0.35)';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('✦', w * 0.5, 225);
+      ctx.restore();
+      return;
     } else if (theme === 'festival') {
       // Ferris wheel silhouette in background
       ctx.save();
@@ -426,6 +469,53 @@ export class Renderer {
     // Top turf accent
     ctx.fillStyle = '#4ad66d';
     ctx.fillRect(x + 4, y + 2, width - 8, 5);
+    ctx.restore();
+  }
+
+  _drawRunePillar(ctx, x, y, width, height, alpha, pulse) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = '#2d1c45';
+    ctx.strokeStyle = '#c084fc';
+    ctx.lineWidth = 2.5;
+    ctx.shadowColor = '#c084fc';
+    ctx.shadowBlur = 12 + pulse * 8;
+    ctx.beginPath();
+    ctx.roundRect(x, y, width, height, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffdf8e';
+    ctx.font = '700 18px "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('◈', x + width / 2, y + height * 0.35);
+    ctx.fillText('◈', x + width / 2, y + height * 0.68);
+    ctx.restore();
+  }
+
+  _drawHiddenTrap(ctx, x, y, active, time) {
+    ctx.save();
+    ctx.translate(x, y);
+    if (!active) {
+      ctx.globalAlpha = 0.28 + Math.sin(time * 6) * 0.12;
+      ctx.strokeStyle = '#ffbe3d';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 34, 9, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = '#ff4f6d';
+      ctx.shadowColor = '#ff4f6d';
+      ctx.shadowBlur = 16;
+      for (let i = -2; i <= 2; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * 12 - 5, 4);
+        ctx.lineTo(i * 12, -26);
+        ctx.lineTo(i * 12 + 5, 4);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
     ctx.restore();
   }
 

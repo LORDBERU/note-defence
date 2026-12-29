@@ -1,8 +1,9 @@
 export class InputHandler {
-  constructor({ canvas, getLaneAtY, onLanePress, onPauseToggle }) {
+  constructor({ canvas, getLaneAtY, onLanePress, onShieldPress, onPauseToggle }) {
     this.canvas = canvas;
     this.getLaneAtY = getLaneAtY;
     this.onLanePress = onLanePress;
+    this.onShieldPress = onShieldPress;
     this.onPauseToggle = onPauseToggle;
 
     this.keyMap = {
@@ -46,6 +47,12 @@ export class InputHandler {
 
     if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
       this.onPauseToggle?.();
+      return;
+    }
+
+    if (e.code === 'Space' || e.key === ' ') {
+      e.preventDefault();
+      this.onShieldPress?.();
       return;
     }
 

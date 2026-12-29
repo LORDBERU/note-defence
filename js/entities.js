@@ -1,10 +1,11 @@
 export class NoteEntity {
-  constructor(id, lane, hitTime, travelTime, color) {
+  constructor(id, lane, hitTime, travelTime, color, side = 'right') {
     this.id = id;
     this.lane = lane;
     this.hitTime = hitTime;
     this.travelTime = travelTime;
     this.color = color;
+    this.side = side; // 'right' (front) | 'left' (back)
     this.x = 0;
     this.y = 0;
     this.radius = 18;

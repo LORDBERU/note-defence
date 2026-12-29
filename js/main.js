@@ -25,6 +25,7 @@ new InputHandler({
   canvas,
   getLaneAtY: (y) => renderer.getLaneAtY(y),
   onLanePress: (lane) => engine.handleLanePress(lane),
+  onShieldPress: () => engine.handleShieldPress(),
   onPauseToggle: () => engine.togglePause(),
 });
 

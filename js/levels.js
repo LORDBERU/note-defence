@@ -19,15 +19,17 @@ export const LEVELS = [
   },
   {
     id: 2,
-    name: 'The Duel',
-    theme: 'duel',
-    bpm: 104,
-    travelTime: 2.2,
-    noteCount: 20,
+    name: 'Neon City',
+    theme: 'neon_city',
+    bpm: 116,
+    travelTime: 1.9,
+    noteCount: 24,
     accent: '#ff4fa3',
-    bgTop: '#2b0f4a',
+    bgTop: '#0b0a2a',
+    dualSides: true,
     obstacles: [
-      { type: 'saw', x: 520, y: 245, radius: 38 },
+      { type: 'drone', baseX: 430, baseY: 210, ampY: 85, speed: 2.2 },
+      { type: 'drone', baseX: 690, baseY: 280, ampY: 95, speed: 2.8 },
     ],
   },
   {
@@ -56,15 +58,18 @@ export function buildLevelChart(level) {
   const beatInterval = 60 / level.bpm;
   const chart = [];
   let time = 1.6;
+  let id = 0;
 
   for (let i = 0; i < level.noteCount; i++) {
     const lane = (i * 3 + level.id) % 4;
-    chart.push({
-      id: i,
-      lane,
-      hitTime: time,
-      spawned: false,
-    });
+    if (level.dualSides) {
+      // Fire two simultaneous notes from both front (right) and back (left)
+      chart.push({ id: id++, lane, hitTime: time, side: 'right', spawned: false });
+      const backLane = (lane + 2) % 4;
+      chart.push({ id: id++, lane: backLane, hitTime: time, side: 'left', spawned: false });
+    } else {
+      chart.push({ id: id++, lane, hitTime: time, side: 'right', spawned: false });
+    }
     time += beatInterval;
   }
   return chart;

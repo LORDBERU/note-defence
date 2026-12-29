@@ -86,6 +86,57 @@ export class GameEngine {
     this.ui.showMenu();
   }
 
+  handleShieldPress() {
+    if (this.mode !== 'playing') return;
+    this.shieldEnergy = Math.max(0, this.shieldEnergy - 6);
+
+    // Block all incoming notes currently inside the timing window (both front & back!)
+    let blockedAny = false;
+    let bestDiff = Infinity;
+    for (const note of this.notes) {
+      if (!note.alive) continue;
+      const diff = Math.abs(note.hitTime - this.songTime);
+      if (diff <= CONFIG.TIMING_WINDOWS.GOOD) {
+        blockedAny = true;
+        bestDiff = Math.min(bestDiff, diff);
+        note.alive = false;
+        note.resolved = true;
+        this.laneFlashes[note.lane] = 1;
+
+        const isPerfect = diff <= CONFIG.TIMING_WINDOWS.PERFECT;
+        this.hits += 1;
+        this.combo += 1;
+        this.maxCombo = Math.max(this.maxCombo, this.combo);
+        this.score += isPerfect ? CONFIG.SCORES.PERFECT : CONFIG.SCORES.GOOD;
+        if (isPerfect) {
+          this.shieldEnergy = Math.min(100, this.shieldEnergy + 8);
+        }
+
+        const hitY = this.renderer.getLaneY(note.lane);
+        this._spawnBurst(CONFIG.HIT_ZONE_X, hitY, note.color, isPerfect ? 14 : 8);
+        this.floatingTexts.push(
+          new FloatingText(
+            CONFIG.HIT_ZONE_X,
+            hitY - 28,
+            isPerfect ? 'PERFECT!' : 'BLOCKED',
+            isPerfect ? '#34f5a5' : '#38e8ff'
+          )
+        );
+      }
+    }
+
+    if (blockedAny) {
+      const quality = bestDiff <= CONFIG.TIMING_WINDOWS.PERFECT ? 'PERFECT' : 'GOOD';
+      this.audio.playHit(quality, 1);
+      this.musician.setState('blocking', 0.28, '#38e8ff');
+    } else {
+      this.combo = 0;
+      this.audio.playMiss();
+      this.musician.setState('blocking', 0.16, '#ff4fa3');
+    }
+    this._syncHud();
+  }
+
   handleLanePress(lane) {
     if (this.mode !== 'playing') return;
     this.laneFlashes[lane] = 1;
@@ -205,17 +256,19 @@ export class GameEngine {
             item.lane,
             item.hitTime,
             this.level.travelTime,
-            CONFIG.LANE_COLORS[item.lane]
+            item.side === 'left' ? '#ffbe3d' : CONFIG.LANE_COLORS[item.lane],
+            item.side || 'right'
           )
         );
       }
     }
 
-    // Move notes & detect misses
+    // Move notes & detect misses (supports both front/right & back/left spawns)
     for (const note of this.notes) {
       if (!note.alive) continue;
       const progress = 1 - (note.hitTime - this.songTime) / note.travelTime;
-      note.x = CONFIG.SPAWN_X + (CONFIG.HIT_ZONE_X - CONFIG.SPAWN_X) * progress;
+      const startX = note.side === 'left' ? -40 : CONFIG.SPAWN_X;
+      note.x = startX + (CONFIG.HIT_ZONE_X - startX) * progress;
       note.y = this.renderer.getLaneY(note.lane);
 
       if (this.songTime - note.hitTime > CONFIG.TIMING_WINDOWS.GOOD) {

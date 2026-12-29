@@ -32,7 +32,10 @@ export class Renderer {
     const theme = level?.theme || 'concert';
     const bg = ctx.createLinearGradient(0, 0, 0, h);
     bg.addColorStop(0, level ? level.bgTop : '#120f38');
-    bg.addColorStop(0.55, theme === 'duel' ? '#2e1054' : theme === 'festival' ? '#4a1c3f' : '#1d144d');
+    bg.addColorStop(
+      0.55,
+      theme === 'neon_city' ? '#1c1046' : theme === 'festival' ? '#4a1c3f' : '#1d144d'
+    );
     bg.addColorStop(1, '#09061d');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
@@ -42,11 +45,14 @@ export class Renderer {
     const animTime = state.songTime || 0;
     this._drawStageTheme(ctx, w, h, pulse, level ? level.accent : '#38e8ff', theme, animTime);
 
-    // Static & dynamic stage obstacles
+    // Static & moving stage obstacles
     if (level && Array.isArray(level.obstacles)) {
       for (const ob of level.obstacles) {
         if (ob.type === 'speaker') {
           this._drawSpeakerStack(ctx, ob.x, ob.y, ob.width, ob.height, pulse, true);
+        } else if (ob.type === 'drone') {
+          const dy = ob.baseY + Math.sin(animTime * ob.speed) * ob.ampY;
+          this._drawMovingDrone(ctx, ob.baseX, dy, pulse);
         } else if (ob.type === 'saw') {
           this._drawRotatingSaw(ctx, ob.x, ob.y, ob.radius, animTime);
         } else if (ob.type === 'fire') {
@@ -166,25 +172,39 @@ export class Renderer {
 
   _drawStageTheme(ctx, w, h, pulse, accent, theme, animTime) {
     // Theme-specific backdrop element
-    if (theme === 'duel') {
-      // Crossed neon duel beams & glowing bolt
+    if (theme === 'neon_city') {
+      // Futuristic Neon City skyline with glowing windows
       ctx.save();
-      ctx.strokeStyle = 'rgba(255, 79, 163, 0.25)';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(w * 0.25, 0);
-      ctx.lineTo(w * 0.75, h * 0.85);
-      ctx.moveTo(w * 0.75, 0);
-      ctx.lineTo(w * 0.25, h * 0.85);
-      ctx.stroke();
+      const buildings = [
+        { x: 20, w: 72, h: 240 },
+        { x: 100, w: 58, h: 190 },
+        { x: 170, w: 86, h: 290 },
+        { x: 270, w: 68, h: 220 },
+        { x: 355, w: 94, h: 310 },
+        { x: 470, w: 76, h: 260 },
+        { x: 560, w: 102, h: 325 },
+        { x: 680, w: 74, h: 235 },
+        { x: 770, w: 92, h: 295 },
+        { x: 875, w: 75, h: 215 },
+      ];
+      for (const b of buildings) {
+        const by = h - 130 - b.h;
+        ctx.fillStyle = '#0d0b2b';
+        ctx.strokeStyle = 'rgba(56, 232, 255, 0.25)';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(b.x, by, b.w, b.h);
+        ctx.strokeRect(b.x, by, b.w, b.h);
 
-      ctx.font = '800 180px "Segoe UI", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.strokeStyle = 'rgba(168, 85, 247, 0.32)';
-      ctx.shadowColor = '#a855f7';
-      ctx.shadowBlur = 24 + pulse * 14;
-      ctx.strokeText('⚡', w * 0.5, 210);
+        // Glowing neon windows
+        ctx.fillStyle = b.x % 2 === 0 ? 'rgba(255, 79, 163, 0.5)' : 'rgba(56, 232, 255, 0.45)';
+        for (let wy = by + 16; wy < h - 145; wy += 24) {
+          for (let wx = b.x + 12; wx < b.x + b.w - 14; wx += 18) {
+            if (((wx + wy) % 3) === 0) {
+              ctx.fillRect(wx, wy, 8, 12);
+            }
+          }
+        }
+      }
       ctx.restore();
     } else if (theme === 'festival') {
       // Ferris wheel silhouette in background
@@ -230,6 +250,27 @@ export class Renderer {
     }
 
     this._drawConcertStage(ctx, w, h, pulse, accent, theme !== 'concert');
+  }
+
+  _drawMovingDrone(ctx, x, y, pulse) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = '#1e1640';
+    ctx.strokeStyle = '#ff4fa3';
+    ctx.lineWidth = 2.5;
+    ctx.shadowColor = '#ff4fa3';
+    ctx.shadowBlur = 16 + pulse * 8;
+    ctx.beginPath();
+    ctx.roundRect(-24, -14, 48, 28, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Glowing scanner eye
+    ctx.fillStyle = '#38e8ff';
+    ctx.beginPath();
+    ctx.arc(0, 0, 7 + pulse * 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
 
   _drawRotatingSaw(ctx, x, y, radius, time) {

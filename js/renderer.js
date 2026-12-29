@@ -38,11 +38,16 @@ export class Renderer {
         ? '#1c1046'
         : theme === 'floating_sky'
           ? '#4ca6e8'
-          : theme === 'festival'
-            ? '#4a1c3f'
-            : '#1d144d'
+          : theme === 'clockwork_hall'
+            ? '#472d14'
+            : theme === 'festival'
+              ? '#4a1c3f'
+              : '#1d144d'
     );
-    bg.addColorStop(1, theme === 'floating_sky' ? '#bfe6ff' : '#09061d');
+    bg.addColorStop(
+      1,
+      theme === 'floating_sky' ? '#bfe6ff' : theme === 'clockwork_hall' ? '#170d05' : '#09061d'
+    );
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
@@ -62,6 +67,8 @@ export class Renderer {
         } else if (ob.type === 'platform') {
           const py = ob.baseY + Math.sin(animTime * ob.speed) * ob.ampY;
           this._drawMovingPlatform(ctx, ob.baseX, py, ob.width, ob.height, pulse);
+        } else if (ob.type === 'gear') {
+          this._drawGear(ctx, ob.x, ob.y, ob.radius, animTime * ob.speed, '#d49a3a', '#ffdf8e');
         } else if (ob.type === 'saw') {
           this._drawRotatingSaw(ctx, ob.x, ob.y, ob.radius, animTime);
         } else if (ob.type === 'fire') {
@@ -254,6 +261,48 @@ export class Renderer {
       }
       ctx.restore();
       return;
+    } else if (theme === 'clockwork_hall') {
+      // Giant background brass clock face
+      ctx.save();
+      const cx = w * 0.54;
+      const cy = 225;
+      const r = 138;
+      ctx.fillStyle = 'rgba(245, 226, 184, 0.12)';
+      ctx.strokeStyle = '#d49a3a';
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Clock ticks
+      ctx.strokeStyle = '#ffdf8e';
+      ctx.lineWidth = 3;
+      for (let i = 0; i < 12; i++) {
+        const a = (Math.PI * 2 * i) / 12;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * (r - 18), cy + Math.sin(a) * (r - 18));
+        ctx.lineTo(cx + Math.cos(a) * (r - 6), cy + Math.sin(a) * (r - 6));
+        ctx.stroke();
+      }
+
+      // Rotating clock hands
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(animTime * 0.6 - Math.PI / 2) * 92, cy + Math.sin(animTime * 0.6 - Math.PI / 2) * 92);
+      ctx.stroke();
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(animTime * 0.15 - Math.PI / 2) * 62, cy + Math.sin(animTime * 0.15 - Math.PI / 2) * 62);
+      ctx.stroke();
+      ctx.restore();
+
+      // Background decorative gears
+      this._drawGear(ctx, 180, 145, 68, animTime * 0.4, 'rgba(168,112,40,0.45)', '#d49a3a');
+      this._drawGear(ctx, 825, 165, 76, -animTime * 0.35, 'rgba(168,112,40,0.45)', '#d49a3a');
     } else if (theme === 'festival') {
       // Ferris wheel silhouette in background
       ctx.save();
@@ -342,6 +391,33 @@ export class Renderer {
     // Top turf accent
     ctx.fillStyle = '#4ad66d';
     ctx.fillRect(x + 4, y + 2, width - 8, 5);
+    ctx.restore();
+  }
+
+  _drawGear(ctx, x, y, radius, angle, fill, stroke) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 2.5;
+    const teeth = 10;
+    ctx.beginPath();
+    for (let i = 0; i < teeth * 2; i++) {
+      const r = i % 2 === 0 ? radius : radius * 0.78;
+      const a = (Math.PI * i) / teeth;
+      if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#1b1108';
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 0.34, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
     ctx.restore();
   }
 

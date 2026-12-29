@@ -48,7 +48,21 @@ export const LEVELS = [
       { type: 'platform', baseX: 680, baseY: 225, width: 110, height: 18, ampY: 50, speed: 2.3 },
     ],
   },
-  { id: 4, name: 'Emerald Drift', bpm: 118, travelTime: 2.0, noteCount: 28, accent: '#34f5a5', bgTop: '#0b2c2a' },
+  {
+    id: 4,
+    name: 'Clockwork Hall',
+    theme: 'clockwork_hall',
+    bpm: 118,
+    travelTime: 2.0,
+    noteCount: 28,
+    accent: '#ffbe3d',
+    bgTop: '#2a1a0d',
+    timedAttacks: true,
+    obstacles: [
+      { type: 'gear', x: 350, y: 205, radius: 44, speed: 1.2 },
+      { type: 'gear', x: 740, y: 315, radius: 52, speed: -0.95 },
+    ],
+  },
   { id: 5, name: 'Solar Flare', bpm: 124, travelTime: 1.9, noteCount: 32, accent: '#ffbe3d', bgTop: '#362109' },
   { id: 6, name: 'Frost Byte', bpm: 130, travelTime: 1.8, noteCount: 34, accent: '#60f0ff', bgTop: '#0b2438' },
   { id: 7, name: 'Crimson Rush', bpm: 136, travelTime: 1.75, noteCount: 38, accent: '#ff4f6d', bgTop: '#380d1d' },
@@ -73,7 +87,12 @@ export function buildLevelChart(level) {
     } else {
       chart.push({ id: id++, lane, hitTime: time, side: 'right', spawned: false });
     }
-    time += beatInterval;
+    if (level.timedAttacks && (i + 1) % 4 === 0) {
+      // Clockwork timed burst pause before next volley
+      time += beatInterval * 1.75;
+    } else {
+      time += beatInterval;
+    }
   }
   return chart;
 }

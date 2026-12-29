@@ -69,6 +69,9 @@ export class Renderer {
           this._drawMovingPlatform(ctx, ob.baseX, py, ob.width, ob.height, pulse);
         } else if (ob.type === 'gear') {
           this._drawGear(ctx, ob.x, ob.y, ob.radius, animTime * ob.speed, '#d49a3a', '#ffdf8e');
+        } else if (ob.type === 'asteroid') {
+          const floatY = ob.y + Math.sin(animTime * 1.2 + ob.x) * 12;
+          this._drawAsteroid(ctx, ob.x, floatY, ob.radius, animTime * ob.speed);
         } else if (ob.type === 'saw') {
           this._drawRotatingSaw(ctx, ob.x, ob.y, ob.radius, animTime);
         } else if (ob.type === 'fire') {
@@ -303,6 +306,38 @@ export class Renderer {
       // Background decorative gears
       this._drawGear(ctx, 180, 145, 68, animTime * 0.4, 'rgba(168,112,40,0.45)', '#d49a3a');
       this._drawGear(ctx, 825, 165, 76, -animTime * 0.35, 'rgba(168,112,40,0.45)', '#d49a3a');
+    } else if (theme === 'space_rhythm') {
+      // Twinkling starfield
+      ctx.save();
+      for (let i = 0; i < 42; i++) {
+        const sx = (i * 97 + 31) % w;
+        const sy = (i * 53 + 17) % (h - 90);
+        const tw = 0.35 + 0.65 * Math.abs(Math.sin(animTime * 1.8 + i));
+        ctx.fillStyle = `rgba(255,255,255,${tw})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, (i % 3 === 0 ? 2.2 : 1.2), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Glowing ringed planet
+      const px = w * 0.78;
+      const py = 185;
+      const pGrad = ctx.createRadialGradient(px - 22, py - 22, 12, px, py, 78);
+      pGrad.addColorStop(0, '#78c6ff');
+      pGrad.addColorStop(0.55, '#4b3ec7');
+      pGrad.addColorStop(1, '#120d3d');
+      ctx.fillStyle = pGrad;
+      ctx.beginPath();
+      ctx.arc(px, py, 74, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(165, 195, 255, 0.55)';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.ellipse(px, py, 118, 24, -0.22, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      return;
     } else if (theme === 'festival') {
       // Ferris wheel silhouette in background
       ctx.save();
@@ -391,6 +426,34 @@ export class Renderer {
     // Top turf accent
     ctx.fillStyle = '#4ad66d';
     ctx.fillRect(x + 4, y + 2, width - 8, 5);
+    ctx.restore();
+  }
+
+  _drawAsteroid(ctx, x, y, radius, angle) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.fillStyle = '#4f556e';
+    ctx.strokeStyle = '#9aa8d6';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    const pts = 8;
+    for (let i = 0; i < pts; i++) {
+      const a = (Math.PI * 2 * i) / pts;
+      const r = radius * (i % 2 === 0 ? 1 : 0.78);
+      if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Crater detail
+    ctx.fillStyle = '#33384d';
+    ctx.beginPath();
+    ctx.arc(-radius * 0.25, -radius * 0.15, radius * 0.2, 0, Math.PI * 2);
+    ctx.arc(radius * 0.28, radius * 0.22, radius * 0.14, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
   }
 

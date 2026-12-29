@@ -270,9 +270,15 @@ export class GameEngine {
       const startX = note.side === 'left' ? -40 : CONFIG.SPAWN_X;
       note.x = startX + (CONFIG.HIT_ZONE_X - startX) * progress;
       const baseY = this.renderer.getLaneY(note.lane);
-      note.y = this.level.flyingNotes
-        ? baseY + Math.sin(this.songTime * 5 + note.id * 1.1) * 18
-        : baseY;
+      if (this.level.flyingNotes) {
+        note.y = baseY + Math.sin(this.songTime * 5 + note.id * 1.1) * 18;
+      } else if (this.level.curvedProjectiles) {
+        const arc = Math.sin(Math.max(0, Math.min(1, progress)) * Math.PI);
+        const dir = note.id % 2 === 0 ? -1 : 1;
+        note.y = baseY + arc * 48 * dir;
+      } else {
+        note.y = baseY;
+      }
 
       if (this.songTime - note.hitTime > CONFIG.TIMING_WINDOWS.GOOD) {
         note.alive = false;

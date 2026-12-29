@@ -264,7 +264,12 @@ export class GameEngine {
 
     if (this.mode !== 'playing') return;
 
-    this.songTime += dt;
+    const trackTime = this.audio.getTrackTime();
+    if (trackTime !== null) {
+      this.songTime = trackTime;
+    } else {
+      this.songTime += dt;
+    }
     this.shieldEnergy = Math.min(100, this.shieldEnergy + dt * 12);
     this._syncHud();
 

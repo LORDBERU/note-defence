@@ -66,6 +66,13 @@ export class AudioManager {
     }
   }
 
+  getTrackTime() {
+    if (this.music && !this.music.paused && !this.music.ended && this.music.readyState >= 2) {
+      return this.music.currentTime;
+    }
+    return null;
+  }
+
   _gainScale(base) {
     if (this.muted) return 0;
     return base * this.volume;

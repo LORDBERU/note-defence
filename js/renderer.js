@@ -91,6 +91,10 @@ export class Renderer {
           const fx = w + 60 - ((animTime * ob.speed + ob.phase * 200) % (w + 140));
           const fy = ob.baseY + Math.sin(animTime * 3.2 + ob.phase) * 14;
           this._drawSwimmingFish(ctx, fx, fy, animTime);
+        } else if (ob.type === 'rift_cube') {
+          const idx = Math.floor((animTime * 0.9 + ob.offset)) % ob.spots.length;
+          const spot = ob.spots[idx];
+          this._drawRiftCube(ctx, spot.x, spot.y, animTime, pulse);
         } else if (ob.type === 'saw') {
           this._drawRotatingSaw(ctx, ob.x, ob.y, ob.radius, animTime);
         } else if (ob.type === 'fire') {
@@ -445,6 +449,23 @@ export class Renderer {
       }
       ctx.restore();
       return;
+    } else if (theme === 'time_rift') {
+      // Swirling concentric time portal
+      ctx.save();
+      const px = w * 0.56;
+      const py = 240;
+      for (let i = 0; i < 4; i++) {
+        const r = 54 + i * 38 + Math.sin(animTime * 2 + i) * 6;
+        ctx.strokeStyle = i % 2 === 0 ? 'rgba(168, 85, 247, 0.45)' : 'rgba(56, 232, 255, 0.35)';
+        ctx.lineWidth = 4;
+        ctx.setLineDash([28, 18]);
+        ctx.beginPath();
+        ctx.arc(px, py, r, animTime * (i % 2 === 0 ? 1.1 : -0.8), animTime * (i % 2 === 0 ? 1.1 : -0.8) + Math.PI * 1.65);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.restore();
+      return;
     } else if (theme === 'festival') {
       // Ferris wheel silhouette in background
       ctx.save();
@@ -570,6 +591,22 @@ export class Renderer {
       ctx.lineTo(w - 28, y);
       ctx.stroke();
     }
+    ctx.restore();
+  }
+
+  _drawRiftCube(ctx, x, y, time, pulse) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(time * 2.1);
+    ctx.fillStyle = 'rgba(168, 85, 247, 0.35)';
+    ctx.strokeStyle = '#38e8ff';
+    ctx.lineWidth = 2.5;
+    ctx.shadowColor = '#a855f7';
+    ctx.shadowBlur = 16 + pulse * 10;
+    ctx.beginPath();
+    ctx.roundRect(-18, -18, 36, 36, 6);
+    ctx.fill();
+    ctx.stroke();
     ctx.restore();
   }
 

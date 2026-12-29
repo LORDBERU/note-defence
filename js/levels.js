@@ -128,7 +128,22 @@ export const LEVELS = [
       { type: 'fish', baseY: 365, speed: 95, phase: 0.5 },
     ],
   },
-  { id: 9, name: 'Overdrive', bpm: 150, travelTime: 1.55, noteCount: 46, accent: '#ff7a2f', bgTop: '#36160a' },
+  {
+    id: 9,
+    name: 'Time Rift',
+    theme: 'time_rift',
+    bpm: 150,
+    travelTime: 1.55,
+    noteCount: 46,
+    accent: '#a855f7',
+    bgTop: '#160933',
+    dualSides: true,
+    timeDistortion: true,
+    obstacles: [
+      { type: 'rift_cube', spots: [{ x: 380, y: 185 }, { x: 640, y: 315 }, { x: 520, y: 205 }], offset: 0 },
+      { type: 'rift_cube', spots: [{ x: 710, y: 195 }, { x: 430, y: 340 }, { x: 600, y: 265 }], offset: 1.5 },
+    ],
+  },
   { id: 10, name: 'Core Finale', bpm: 160, travelTime: 1.45, noteCount: 52, accent: '#f7ff58', bgTop: '#242309' },
 ];
 

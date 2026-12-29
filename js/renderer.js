@@ -34,9 +34,15 @@ export class Renderer {
     bg.addColorStop(0, level ? level.bgTop : '#120f38');
     bg.addColorStop(
       0.55,
-      theme === 'neon_city' ? '#1c1046' : theme === 'festival' ? '#4a1c3f' : '#1d144d'
+      theme === 'neon_city'
+        ? '#1c1046'
+        : theme === 'floating_sky'
+          ? '#4ca6e8'
+          : theme === 'festival'
+            ? '#4a1c3f'
+            : '#1d144d'
     );
-    bg.addColorStop(1, '#09061d');
+    bg.addColorStop(1, theme === 'floating_sky' ? '#bfe6ff' : '#09061d');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
@@ -53,6 +59,9 @@ export class Renderer {
         } else if (ob.type === 'drone') {
           const dy = ob.baseY + Math.sin(animTime * ob.speed) * ob.ampY;
           this._drawMovingDrone(ctx, ob.baseX, dy, pulse);
+        } else if (ob.type === 'platform') {
+          const py = ob.baseY + Math.sin(animTime * ob.speed) * ob.ampY;
+          this._drawMovingPlatform(ctx, ob.baseX, py, ob.width, ob.height, pulse);
         } else if (ob.type === 'saw') {
           this._drawRotatingSaw(ctx, ob.x, ob.y, ob.radius, animTime);
         } else if (ob.type === 'fire') {
@@ -206,6 +215,45 @@ export class Renderer {
         }
       }
       ctx.restore();
+    } else if (theme === 'floating_sky') {
+      // Drifting clouds
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+      const clouds = [
+        { x: 140, y: 120, r: 34, s: 18 },
+        { x: 460, y: 95, r: 28, s: 14 },
+        { x: 780, y: 135, r: 38, s: 22 },
+      ];
+      for (const c of clouds) {
+        const cx = ((c.x - animTime * c.s) % (w + 160) + (w + 160)) % (w + 160) - 80;
+        ctx.beginPath();
+        ctx.arc(cx, c.y, c.r, 0, Math.PI * 2);
+        ctx.arc(cx + c.r * 0.85, c.y + 4, c.r * 0.75, 0, Math.PI * 2);
+        ctx.arc(cx - c.r * 0.8, c.y + 6, c.r * 0.68, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Floating sky islands
+      this._drawFloatingIsland(ctx, 290, 210 + Math.sin(animTime * 1.1) * 10, 120, 62);
+      this._drawFloatingIsland(ctx, 730, 320 + Math.sin(animTime * 1.3 + 1) * 12, 140, 74);
+
+      // Sweeping wind streaks
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.48)';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 6; i++) {
+        const speed = 220 + i * 35;
+        const wx = ((w + 120) - ((animTime * speed + i * 190) % (w + 260)));
+        const wy = 110 + i * 58;
+        ctx.beginPath();
+        ctx.moveTo(wx, wy);
+        ctx.lineTo(wx + 68 + (i % 2) * 26, wy);
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
     } else if (theme === 'festival') {
       // Ferris wheel silhouette in background
       ctx.save();
@@ -250,6 +298,51 @@ export class Renderer {
     }
 
     this._drawConcertStage(ctx, w, h, pulse, accent, theme !== 'concert');
+  }
+
+  _drawFloatingIsland(ctx, x, y, width, height) {
+    ctx.save();
+    // Rocky tapered underside
+    ctx.fillStyle = '#5c4c47';
+    ctx.beginPath();
+    ctx.moveTo(x - width / 2, y);
+    ctx.lineTo(x + width / 2, y);
+    ctx.lineTo(x + width * 0.22, y + height);
+    ctx.lineTo(x - width * 0.12, y + height * 0.85);
+    ctx.lineTo(x - width * 0.34, y + height * 0.55);
+    ctx.closePath();
+    ctx.fill();
+
+    // Lush grassy top
+    ctx.fillStyle = '#4ad66d';
+    ctx.beginPath();
+    ctx.roundRect(x - width / 2 - 4, y - 10, width + 8, 18, 9);
+    ctx.fill();
+
+    // Highlight rim
+    ctx.fillStyle = '#8ef5a8';
+    ctx.beginPath();
+    ctx.roundRect(x - width / 2 + 4, y - 8, width - 8, 6, 3);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  _drawMovingPlatform(ctx, x, y, width, height, pulse) {
+    ctx.save();
+    ctx.fillStyle = '#3b4f7a';
+    ctx.strokeStyle = '#9be7ff';
+    ctx.lineWidth = 2.5;
+    ctx.shadowColor = '#38e8ff';
+    ctx.shadowBlur = 10 + pulse * 6;
+    ctx.beginPath();
+    ctx.roundRect(x, y, width, height, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    // Top turf accent
+    ctx.fillStyle = '#4ad66d';
+    ctx.fillRect(x + 4, y + 2, width - 8, 5);
+    ctx.restore();
   }
 
   _drawMovingDrone(ctx, x, y, pulse) {

@@ -269,7 +269,10 @@ export class GameEngine {
       const progress = 1 - (note.hitTime - this.songTime) / note.travelTime;
       const startX = note.side === 'left' ? -40 : CONFIG.SPAWN_X;
       note.x = startX + (CONFIG.HIT_ZONE_X - startX) * progress;
-      note.y = this.renderer.getLaneY(note.lane);
+      const baseY = this.renderer.getLaneY(note.lane);
+      note.y = this.level.flyingNotes
+        ? baseY + Math.sin(this.songTime * 5 + note.id * 1.1) * 18
+        : baseY;
 
       if (this.songTime - note.hitTime > CONFIG.TIMING_WINDOWS.GOOD) {
         note.alive = false;

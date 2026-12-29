@@ -10,9 +10,15 @@ export class UIController {
 
     this.overlayMenu = document.getElementById('overlay-menu');
     this.overlayLevels = document.getElementById('overlay-levels');
+    this.overlaySettings = document.getElementById('overlay-settings');
+    this.overlayHowTo = document.getElementById('overlay-howto');
     this.overlayPause = document.getElementById('overlay-pause');
     this.overlayResult = document.getElementById('overlay-result');
     this.levelGrid = document.getElementById('level-grid');
+
+    this.volumeInput = document.getElementById('setting-volume');
+    this.volumeVal = document.getElementById('setting-volume-val');
+    this.muteInput = document.getElementById('setting-mute');
 
     this.resultTitle = document.getElementById('result-title');
     this.resultSubtitle = document.getElementById('result-subtitle');
@@ -22,10 +28,14 @@ export class UIController {
     this.btnNext = document.getElementById('btn-next');
   }
 
-  bindHandlers({ onPlay, onSelectLevel, onTogglePause, onRestart, onMenu, onNext }) {
+  bindHandlers({ onPlay, onSelectLevel, onTogglePause, onRestart, onMenu, onNext, onVolumeChange, onMuteChange }) {
     document.getElementById('btn-play').addEventListener('click', () => onPlay());
     document.getElementById('btn-levels').addEventListener('click', () => this.showLevelSelect());
     document.getElementById('btn-levels-back').addEventListener('click', () => this.showMenu());
+    document.getElementById('btn-settings').addEventListener('click', () => this.showSettings());
+    document.getElementById('btn-settings-back').addEventListener('click', () => this.showMenu());
+    document.getElementById('btn-howto').addEventListener('click', () => this.showHowTo());
+    document.getElementById('btn-howto-back').addEventListener('click', () => this.showMenu());
     document.getElementById('btn-pause').addEventListener('click', () => onTogglePause());
     document.getElementById('btn-resume').addEventListener('click', () => onTogglePause());
     document.getElementById('btn-restart').addEventListener('click', () => onRestart());
@@ -33,6 +43,15 @@ export class UIController {
     document.getElementById('btn-retry').addEventListener('click', () => onRestart());
     document.getElementById('btn-result-menu').addEventListener('click', () => onMenu());
     this.btnNext.addEventListener('click', () => onNext());
+
+    this.volumeInput.addEventListener('input', (e) => {
+      const value = Number(e.target.value);
+      this.volumeVal.textContent = `${value}%`;
+      onVolumeChange?.(value / 100);
+    });
+    this.muteInput.addEventListener('change', (e) => {
+      onMuteChange?.(Boolean(e.target.checked));
+    });
 
     this._renderLevelGrid(onSelectLevel);
   }
@@ -56,8 +75,22 @@ export class UIController {
   _hideAllOverlays() {
     this.overlayMenu.classList.add('hidden');
     this.overlayLevels.classList.add('hidden');
+    this.overlaySettings.classList.add('hidden');
+    this.overlayHowTo.classList.add('hidden');
     this.overlayPause.classList.add('hidden');
     this.overlayResult.classList.add('hidden');
+  }
+
+  showSettings() {
+    this._hideAllOverlays();
+    this.hud.classList.add('hidden');
+    this.overlaySettings.classList.remove('hidden');
+  }
+
+  showHowTo() {
+    this._hideAllOverlays();
+    this.hud.classList.add('hidden');
+    this.overlayHowTo.classList.remove('hidden');
   }
 
   showMenu() {

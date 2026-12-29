@@ -5,6 +5,21 @@
 export class AudioManager {
   constructor() {
     this.ctx = null;
+    this.volume = 0.8;
+    this.muted = false;
+  }
+
+  setVolume(value) {
+    this.volume = Math.max(0, Math.min(1, value));
+  }
+
+  setMuted(muted) {
+    this.muted = Boolean(muted);
+  }
+
+  _gainScale(base) {
+    if (this.muted) return 0;
+    return base * this.volume;
   }
 
   unlock() {
@@ -29,7 +44,7 @@ export class AudioManager {
     osc.frequency.setValueAtTime(isAccent ? 150 : 95, now);
     osc.frequency.exponentialRampToValueAtTime(42, now + 0.09);
 
-    gain.gain.setValueAtTime(isAccent ? 0.18 : 0.1, now);
+    gain.gain.setValueAtTime(Math.max(0.0001, this._gainScale(isAccent ? 0.18 : 0.1)), now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
 
     osc.connect(gain);
@@ -52,7 +67,7 @@ export class AudioManager {
       now + 0.12
     );
 
-    gain.gain.setValueAtTime(quality === 'PERFECT' ? 0.2 : 0.14, now);
+    gain.gain.setValueAtTime(Math.max(0.0001, this._gainScale(quality === 'PERFECT' ? 0.2 : 0.14)), now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
 
     osc.connect(gain);
@@ -71,7 +86,7 @@ export class AudioManager {
     osc.frequency.setValueAtTime(140, now);
     osc.frequency.exponentialRampToValueAtTime(55, now + 0.16);
 
-    gain.gain.setValueAtTime(0.12, now);
+    gain.gain.setValueAtTime(Math.max(0.0001, this._gainScale(0.12)), now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
 
     osc.connect(gain);

@@ -17,6 +17,8 @@ ui.bindHandlers({
   onRestart: () => engine.startLevel(engine.level.id),
   onMenu: () => engine.returnToMenu(),
   onNext: () => engine.startLevel(engine.level.id + 1),
+  onVolumeChange: (val) => audio.setVolume(val),
+  onMuteChange: (muted) => audio.setMuted(muted),
 });
 
 new InputHandler({

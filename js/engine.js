@@ -72,17 +72,20 @@ export class GameEngine {
 
     this.mode = 'playing';
     this.musician.setState('idle');
-    this.ui.showPlaying(this.level.id);
+    this.audio.playTrack(found.audioFile);
+    this.ui.showPlaying(this.level.id, this.level.songTitle);
     this._syncHud();
   }
 
   togglePause() {
     if (this.mode === 'playing') {
       this.mode = 'paused';
+      this.audio.pauseTrack();
       this.ui.showPause();
     } else if (this.mode === 'paused') {
       this.mode = 'playing';
       this._lastFrame = performance.now();
+      this.audio.resumeTrack();
       this.ui.hideOverlaysShowHud();
     }
   }
@@ -90,6 +93,7 @@ export class GameEngine {
   returnToMenu() {
     this.mode = 'menu';
     this.notes = [];
+    this.audio.stopTrack();
     this.musician.setState('idle');
     this.ui.showMenu();
   }
@@ -233,6 +237,7 @@ export class GameEngine {
 
   _finishLevel(cleared) {
     this.mode = cleared ? 'complete' : 'gameover';
+    this.audio.stopTrack();
     this.musician.setState(cleared ? 'victory' : 'defeated');
     if (cleared) {
       this.audio.playVictory();

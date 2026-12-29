@@ -7,14 +7,63 @@ export class AudioManager {
     this.ctx = null;
     this.volume = 0.8;
     this.muted = false;
+    this.music = null;
+    this.currentSrc = '';
   }
 
   setVolume(value) {
     this.volume = Math.max(0, Math.min(1, value));
+    if (this.music) {
+      this.music.volume = this.muted ? 0 : this.volume;
+    }
   }
 
   setMuted(muted) {
     this.muted = Boolean(muted);
+    if (this.music) {
+      this.music.muted = this.muted;
+      this.music.volume = this.muted ? 0 : this.volume;
+    }
+  }
+
+  playTrack(src) {
+    this.stopTrack();
+    if (!src) return;
+    const track = new Audio(src);
+    track.loop = true;
+    track.preload = 'auto';
+    track.muted = this.muted;
+    track.volume = this.muted ? 0 : this.volume;
+    track.addEventListener('error', () => {
+      console.warn(`Audio file failed to load: ${src}`);
+    });
+    this.music = track;
+    this.currentSrc = src;
+    track.play().catch((err) => {
+      console.warn(`Audio playback deferred/blocked for ${src}:`, err?.message || err);
+    });
+  }
+
+  pauseTrack() {
+    if (this.music && !this.music.paused) {
+      this.music.pause();
+    }
+  }
+
+  resumeTrack() {
+    if (this.music && this.music.paused) {
+      this.music.play().catch(() => {});
+    }
+  }
+
+  stopTrack() {
+    if (this.music) {
+      this.music.pause();
+      this.music.currentTime = 0;
+      this.music.src = '';
+      this.music = null;
+      this.currentSrc = '';
+    }
   }
 
   _gainScale(base) {

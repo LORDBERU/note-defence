@@ -7,6 +7,7 @@ export class UIController {
     this.hudScore = document.getElementById('hud-score');
     this.hudCombo = document.getElementById('hud-combo');
     this.hudTimer = document.getElementById('hud-timer');
+    this.hudSong = document.getElementById('hud-song');
     this.hudHpFill = document.getElementById('hud-hp-fill');
     this.hudShieldFill = document.getElementById('hud-shield-fill');
 
@@ -107,10 +108,13 @@ export class UIController {
     this.overlayLevels.classList.remove('hidden');
   }
 
-  showPlaying(levelId) {
+  showPlaying(levelId, songTitle = '') {
     this._hideAllOverlays();
     this.hud.classList.remove('hidden');
     this.hudLevel.textContent = String(levelId);
+    if (this.hudSong) {
+      this.hudSong.textContent = songTitle ? `♪ ${songTitle}` : '—';
+    }
   }
 
   hideOverlaysShowHud() {

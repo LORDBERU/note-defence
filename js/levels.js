@@ -6,6 +6,8 @@ export const LEVELS = [
   {
     id: 1,
     name: 'Concert Stage',
+    songTitle: 'Aura 10/10',
+    audioFile: 'assets/audio/level1.mp3',
     theme: 'concert',
     bpm: 84,
     travelTime: 3.0,
@@ -20,6 +22,8 @@ export const LEVELS = [
   {
     id: 2,
     name: 'Neon City',
+    songTitle: 'Cry For Me',
+    audioFile: 'assets/audio/level2.mp3',
     theme: 'neon_city',
     bpm: 116,
     travelTime: 1.9,
@@ -35,6 +39,8 @@ export const LEVELS = [
   {
     id: 3,
     name: 'Floating Sky',
+    songTitle: 'God Mode',
+    audioFile: 'assets/audio/level3.mp3',
     theme: 'floating_sky',
     bpm: 112,
     travelTime: 2.0,
@@ -51,6 +57,8 @@ export const LEVELS = [
   {
     id: 4,
     name: 'Clockwork Hall',
+    songTitle: 'Ice Boy',
+    audioFile: 'assets/audio/level4.mp3',
     theme: 'clockwork_hall',
     bpm: 118,
     travelTime: 2.0,
@@ -66,6 +74,8 @@ export const LEVELS = [
   {
     id: 5,
     name: 'Space Rhythm',
+    songTitle: 'Naanga Nallu Peru',
+    audioFile: 'assets/audio/level5.mp3',
     theme: 'space_rhythm',
     bpm: 124,
     travelTime: 1.9,
@@ -83,6 +93,8 @@ export const LEVELS = [
   {
     id: 6,
     name: 'Mystic Temple',
+    songTitle: 'Pavazha Malli',
+    audioFile: 'assets/audio/level6.mp3',
     theme: 'mystic_temple',
     bpm: 130,
     travelTime: 1.8,
@@ -99,6 +111,8 @@ export const LEVELS = [
   {
     id: 7,
     name: 'Cyber Fortress',
+    songTitle: 'Starboy',
+    audioFile: 'assets/audio/level7.mp3',
     theme: 'cyber_fortress',
     bpm: 138,
     travelTime: 1.7,
@@ -115,6 +129,8 @@ export const LEVELS = [
   {
     id: 8,
     name: 'Ocean Beat',
+    songTitle: 'Sweater Weather',
+    audioFile: 'assets/audio/level8.mp3',
     theme: 'ocean_beat',
     bpm: 142,
     travelTime: 1.65,
@@ -131,6 +147,8 @@ export const LEVELS = [
   {
     id: 9,
     name: 'Time Rift',
+    songTitle: 'Watcha Udhatha',
+    audioFile: 'assets/audio/level9.mp3',
     theme: 'time_rift',
     bpm: 150,
     travelTime: 1.55,
@@ -147,6 +165,8 @@ export const LEVELS = [
   {
     id: 10,
     name: 'Final Symphony',
+    songTitle: 'West Coast',
+    audioFile: 'assets/audio/level10.mp3',
     theme: 'final_symphony',
     bpm: 160,
     travelTime: 1.45,

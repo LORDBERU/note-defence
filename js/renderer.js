@@ -13,6 +13,15 @@ export class Renderer {
     return top + step * laneIndex + step / 2;
   }
 
+  getLaneAtY(y) {
+    const top = 110;
+    const height = CONFIG.CANVAS_HEIGHT - 160;
+    if (y < top - 24 || y > top + height + 24) return -1;
+    const step = height / CONFIG.LANE_COUNT;
+    const idx = Math.floor((y - top) / step);
+    return Math.max(0, Math.min(CONFIG.LANE_COUNT - 1, idx));
+  }
+
   render(state) {
     const { ctx } = this;
     const w = CONFIG.CANVAS_WIDTH;
@@ -59,6 +68,17 @@ export class Renderer {
       ctx.lineWidth = 2.5;
       ctx.strokeStyle = color;
       ctx.stroke();
+
+      // Active lane shield barrier when blocking
+      if (activeFlash > 0) {
+        ctx.beginPath();
+        ctx.arc(CONFIG.HIT_ZONE_X - 4, y, 30 + activeFlash * 4, -Math.PI * 0.42, Math.PI * 0.42);
+        ctx.strokeStyle = color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = 4.5;
+        ctx.stroke();
+      }
       ctx.restore();
 
       // Lane key label
@@ -84,22 +104,33 @@ export class Renderer {
       state.musician.draw(ctx, pulse, level ? level.accent : '#38e8ff');
     }
 
-    // Notes
+    // Attacking musical notes
     for (const note of state.notes) {
       if (!note.alive) continue;
       ctx.save();
+
+      // Trailing energy streak
+      const trail = ctx.createLinearGradient(note.x, note.y, note.x + 56, note.y);
+      trail.addColorStop(0, `${note.color}aa`);
+      trail.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = trail;
+      ctx.fillRect(note.x, note.y - 6, 56, 12);
+
+      // Outer glowing orb
       ctx.beginPath();
       ctx.arc(note.x, note.y, note.radius, 0, Math.PI * 2);
       ctx.fillStyle = note.color;
       ctx.shadowColor = note.color;
-      ctx.shadowBlur = 14;
+      ctx.shadowBlur = 16;
       ctx.fill();
 
-      ctx.beginPath();
-      ctx.arc(note.x, note.y, note.radius * 0.45, 0, Math.PI * 2);
-      ctx.fillStyle = '#070812';
+      // Musical note glyph (♪)
       ctx.shadowBlur = 0;
-      ctx.fill();
+      ctx.fillStyle = '#070812';
+      ctx.font = '800 22px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('♪', note.x, note.y + 1);
       ctx.restore();
     }
 

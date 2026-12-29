@@ -1,5 +1,7 @@
 export class InputHandler {
-  constructor({ onLanePress, onPauseToggle }) {
+  constructor({ canvas, getLaneAtY, onLanePress, onPauseToggle }) {
+    this.canvas = canvas;
+    this.getLaneAtY = getLaneAtY;
     this.onLanePress = onLanePress;
     this.onPauseToggle = onPauseToggle;
 
@@ -19,7 +21,24 @@ export class InputHandler {
     };
 
     this._handleKeyDown = this._handleKeyDown.bind(this);
+    this._handlePointerDown = this._handlePointerDown.bind(this);
     window.addEventListener('keydown', this._handleKeyDown);
+    if (this.canvas) {
+      this.canvas.style.touchAction = 'none';
+      this.canvas.addEventListener('pointerdown', this._handlePointerDown);
+    }
+  }
+
+  _handlePointerDown(e) {
+    if (!this.canvas || !this.getLaneAtY) return;
+    e.preventDefault();
+    const rect = this.canvas.getBoundingClientRect();
+    const scaleY = this.canvas.height / rect.height;
+    const canvasY = (e.clientY - rect.top) * scaleY;
+    const lane = this.getLaneAtY(canvasY);
+    if (lane >= 0) {
+      this.onLanePress?.(lane);
+    }
   }
 
   _handleKeyDown(e) {
@@ -39,5 +58,8 @@ export class InputHandler {
 
   destroy() {
     window.removeEventListener('keydown', this._handleKeyDown);
+    if (this.canvas) {
+      this.canvas.removeEventListener('pointerdown', this._handlePointerDown);
+    }
   }
 }

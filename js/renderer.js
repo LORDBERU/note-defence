@@ -84,6 +84,13 @@ export class Renderer {
         } else if (ob.type === 'robot') {
           const ry = ob.baseY + Math.sin(animTime * ob.speed) * ob.ampY;
           this._drawRobotEnemy(ctx, ob.baseX, ry, pulse);
+        } else if (ob.type === 'jellyfish') {
+          const jy = ob.y + Math.sin(animTime * 1.6 + ob.phase) * 18;
+          this._drawJellyfish(ctx, ob.x, jy, animTime + ob.phase, pulse);
+        } else if (ob.type === 'fish') {
+          const fx = w + 60 - ((animTime * ob.speed + ob.phase * 200) % (w + 140));
+          const fy = ob.baseY + Math.sin(animTime * 3.2 + ob.phase) * 14;
+          this._drawSwimmingFish(ctx, fx, fy, animTime);
         } else if (ob.type === 'saw') {
           this._drawRotatingSaw(ctx, ob.x, ob.y, ob.radius, animTime);
         } else if (ob.type === 'fire') {
@@ -409,6 +416,35 @@ export class Renderer {
       ctx.stroke();
       ctx.restore();
       return;
+    } else if (theme === 'ocean_beat') {
+      // Underwater sunlight rays
+      ctx.save();
+      for (let i = 0; i < 4; i++) {
+        const rx = 160 + i * 210;
+        const grad = ctx.createLinearGradient(rx, 0, rx + 70, h);
+        grad.addColorStop(0, 'rgba(96, 240, 255, 0.16)');
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(rx - 20, 0);
+        ctx.lineTo(rx + 40, 0);
+        ctx.lineTo(rx + 140, h);
+        ctx.lineTo(rx + 40, h);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // Rising ambient bubbles
+      ctx.strokeStyle = 'rgba(180, 248, 255, 0.45)';
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 14; i++) {
+        const bx = (i * 73 + 25) % w;
+        const by = h - ((animTime * (45 + (i % 4) * 18) + i * 60) % (h + 40));
+        ctx.beginPath();
+        ctx.arc(bx + Math.sin(animTime * 2 + i) * 6, by, 4 + (i % 4) * 2.5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
     } else if (theme === 'festival') {
       // Ferris wheel silhouette in background
       ctx.save();
@@ -534,6 +570,59 @@ export class Renderer {
       ctx.lineTo(w - 28, y);
       ctx.stroke();
     }
+    ctx.restore();
+  }
+
+  _drawJellyfish(ctx, x, y, time, pulse) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(255, 110, 220, 0.72)';
+    ctx.strokeStyle = '#9be7ff';
+    ctx.lineWidth = 2;
+    ctx.shadowColor = '#ff6edc';
+    ctx.shadowBlur = 16 + pulse * 8;
+    ctx.beginPath();
+    ctx.arc(0, 0, 24, Math.PI, 0);
+    ctx.quadraticCurveTo(0, 8, -24, 0);
+    ctx.fill();
+    ctx.stroke();
+
+    // Swaying tentacles
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(155, 231, 255, 0.75)';
+    ctx.lineWidth = 2;
+    for (let i = -2; i <= 2; i++) {
+      ctx.beginPath();
+      ctx.moveTo(i * 8, 2);
+      ctx.quadraticCurveTo(
+        i * 8 + Math.sin(time * 4 + i) * 8,
+        20,
+        i * 8 - Math.sin(time * 3 + i) * 6,
+        36
+      );
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  _drawSwimmingFish(ctx, x, y, time) {
+    ctx.save();
+    ctx.translate(x, y);
+    const tailWag = Math.sin(time * 12) * 5;
+    ctx.fillStyle = '#34f5d5';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 18, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(14, 0);
+    ctx.lineTo(28, -9 + tailWag);
+    ctx.lineTo(28, 9 + tailWag);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#042a3f';
+    ctx.beginPath();
+    ctx.arc(-8, -2, 2.5, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
   }
 

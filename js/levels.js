@@ -112,7 +112,22 @@ export const LEVELS = [
       { type: 'robot', baseX: 700, baseY: 255, ampY: 55, speed: 2.4 },
     ],
   },
-  { id: 8, name: 'Orbit Break', bpm: 142, travelTime: 1.65, noteCount: 42, accent: '#7c6cff', bgTop: '#17113b' },
+  {
+    id: 8,
+    name: 'Ocean Beat',
+    theme: 'ocean_beat',
+    bpm: 142,
+    travelTime: 1.65,
+    noteCount: 42,
+    accent: '#34f5d5',
+    bgTop: '#042a3f',
+    bubbleNotes: true,
+    obstacles: [
+      { type: 'jellyfish', x: 410, y: 185, phase: 0 },
+      { type: 'jellyfish', x: 700, y: 270, phase: 1.8 },
+      { type: 'fish', baseY: 365, speed: 95, phase: 0.5 },
+    ],
+  },
   { id: 9, name: 'Overdrive', bpm: 150, travelTime: 1.55, noteCount: 46, accent: '#ff7a2f', bgTop: '#36160a' },
   { id: 10, name: 'Core Finale', bpm: 160, travelTime: 1.45, noteCount: 52, accent: '#f7ff58', bgTop: '#242309' },
 ];

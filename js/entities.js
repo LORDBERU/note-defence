@@ -33,6 +33,24 @@ export class Particle {
   }
 }
 
+export class Shockwave {
+  constructor(x, y, maxRadius, color) {
+    this.x = x;
+    this.y = y;
+    this.radius = 12;
+    this.maxRadius = maxRadius;
+    this.color = color;
+    this.life = 0.35;
+    this.maxLife = 0.35;
+  }
+
+  update(dt) {
+    this.life -= dt;
+    const progress = 1 - Math.max(0, this.life / this.maxLife);
+    this.radius = 12 + (this.maxRadius - 12) * progress;
+  }
+}
+
 export class FloatingText {
   constructor(x, y, text, color) {
     this.x = x;

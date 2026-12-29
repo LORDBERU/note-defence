@@ -28,6 +28,13 @@ export class Renderer {
     const h = CONFIG.CANVAS_HEIGHT;
     const level = state.level;
 
+    ctx.save();
+    if (state.screenShake > 0) {
+      const sx = (Math.random() - 0.5) * state.screenShake * 1.6;
+      const sy = (Math.random() - 0.5) * state.screenShake * 1.6;
+      ctx.translate(sx, sy);
+    }
+
     // Stage concert background (unique per level theme)
     const theme = level?.theme || 'concert';
     const bg = ctx.createLinearGradient(0, 0, 0, h);
@@ -172,12 +179,17 @@ export class Renderer {
       if (!note.alive) continue;
       ctx.save();
 
-      // Trailing energy streak
-      const trail = ctx.createLinearGradient(note.x, note.y, note.x + 56, note.y);
+      // Trailing energy streak oriented by attack direction
+      const trailDir = note.side === 'left' ? -1 : 1;
+      const trail = ctx.createLinearGradient(note.x, note.y, note.x + 56 * trailDir, note.y);
       trail.addColorStop(0, `${note.color}aa`);
       trail.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = trail;
-      ctx.fillRect(note.x, note.y - 6, 56, 12);
+      if (trailDir === 1) {
+        ctx.fillRect(note.x, note.y - 6, 56, 12);
+      } else {
+        ctx.fillRect(note.x - 56, note.y - 6, 56, 12);
+      }
 
       // Outer glowing orb
       ctx.beginPath();
@@ -207,6 +219,22 @@ export class Renderer {
     }
     ctx.globalAlpha = 1;
 
+    // Shockwave impact rings
+    if (Array.isArray(state.shockwaves)) {
+      for (const sw of state.shockwaves) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, sw.life / sw.maxLife);
+        ctx.strokeStyle = sw.color;
+        ctx.lineWidth = 3.5;
+        ctx.shadowColor = sw.color;
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
     // Floating judgement text
     for (const ft of state.floatingTexts) {
       ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
@@ -216,6 +244,7 @@ export class Renderer {
       ctx.fillText(ft.text, ft.x, ft.y);
     }
     ctx.globalAlpha = 1;
+    ctx.restore();
   }
 
   _drawStageTheme(ctx, w, h, pulse, accent, theme, animTime) {

@@ -1,6 +1,6 @@
 import { CONFIG } from './config.js';
 import { LEVELS, buildLevelChart } from './levels.js';
-import { NoteEntity, Particle, FloatingText } from './entities.js';
+import { NoteEntity, Particle, Shockwave, FloatingText } from './entities.js';
 import { Musician } from './character.js';
 
 export class GameEngine {
@@ -14,7 +14,9 @@ export class GameEngine {
     this.chart = [];
     this.notes = [];
     this.particles = [];
+    this.shockwaves = [];
     this.floatingTexts = [];
+    this.screenShake = 0;
     this.laneFlashes = [0, 0, 0, 0];
     this.musician = new Musician(88, 305);
 
@@ -49,7 +51,9 @@ export class GameEngine {
     this.chart = buildLevelChart(found);
     this.notes = [];
     this.particles = [];
+    this.shockwaves = [];
     this.floatingTexts = [];
+    this.screenShake = 0;
     this.laneFlashes = [0, 0, 0, 0];
     this.musician = new Musician(88, 305);
 
@@ -122,6 +126,7 @@ export class GameEngine {
 
         const hitY = this.renderer.getLaneY(note.lane);
         this._spawnBurst(CONFIG.HIT_ZONE_X, hitY, note.color, isPerfect ? 14 : 8);
+        this.shockwaves.push(new Shockwave(CONFIG.HIT_ZONE_X, hitY, isPerfect ? 64 : 46, note.color));
         this.floatingTexts.push(
           new FloatingText(
             CONFIG.HIT_ZONE_X,
@@ -136,7 +141,11 @@ export class GameEngine {
     if (blockedAny) {
       const quality = bestDiff <= CONFIG.TIMING_WINDOWS.PERFECT ? 'PERFECT' : 'GOOD';
       this.audio.playHit(quality, 1);
-      this.musician.setState('blocking', 0.28, '#38e8ff');
+      this.musician.setState(
+        this.notes.some((n) => n.resolved && n.side === 'left') ? 'blocking_rear' : 'blocking_front',
+        0.28,
+        '#38e8ff'
+      );
     } else {
       this.combo = 0;
       this.audio.playMiss();
@@ -180,8 +189,9 @@ export class GameEngine {
       }
 
       this.audio.playHit(isPerfect ? 'PERFECT' : 'GOOD', lane);
-      this.musician.setState('blocking', 0.28, bestNote.color);
+      this.musician.setState(bestNote.side === 'left' ? 'blocking_rear' : 'blocking_front', 0.28, bestNote.color);
       this._spawnBurst(CONFIG.HIT_ZONE_X, hitY, bestNote.color, isPerfect ? 14 : 8);
+      this.shockwaves.push(new Shockwave(CONFIG.HIT_ZONE_X, hitY, isPerfect ? 64 : 46, bestNote.color));
       this.floatingTexts.push(
         new FloatingText(
           CONFIG.HIT_ZONE_X,
@@ -241,6 +251,7 @@ export class GameEngine {
 
   _update(dt) {
     this.beatPulse = Math.max(0, this.beatPulse - dt * 3.5);
+    this.screenShake = Math.max(0, this.screenShake - dt * 28);
     this.musician.update(dt);
     for (let i = 0; i < this.laneFlashes.length; i++) {
       this.laneFlashes[i] = Math.max(0, this.laneFlashes[i] - dt * 6);
@@ -302,7 +313,9 @@ export class GameEngine {
         this.combo = 0;
         this.hp = Math.max(0, this.hp - CONFIG.MISS_DAMAGE);
         this.audio.playMiss();
+        this.screenShake = 8;
         this.musician.setState('damage', 0.35);
+        this.shockwaves.push(new Shockwave(CONFIG.HIT_ZONE_X, note.y, 58, '#ff4f6d'));
         this.floatingTexts.push(new FloatingText(CONFIG.HIT_ZONE_X, note.y - 28, 'MISS', '#ff4f6d'));
         this._syncHud();
 
@@ -313,9 +326,12 @@ export class GameEngine {
       }
     }
 
-    // Update particles & texts
+    // Update particles, shockwaves & texts
     for (const p of this.particles) p.update(dt);
     this.particles = this.particles.filter((p) => p.life > 0);
+
+    for (const sw of this.shockwaves) sw.update(dt);
+    this.shockwaves = this.shockwaves.filter((sw) => sw.life > 0);
 
     for (const ft of this.floatingTexts) ft.update(dt);
     this.floatingTexts = this.floatingTexts.filter((ft) => ft.life > 0);

@@ -6,7 +6,7 @@ export class Musician {
   constructor(x, y) {
     this.x = x;
     this.y = y;
-    this.state = 'idle'; // idle | blocking | damage | victory | defeated
+    this.state = 'idle'; // idle | playing | blocking | blocking_front | blocking_rear | jumping | damage | victory | defeated
     this.stateTimer = 0;
     this.animTime = 0;
     this.shieldColor = '#38e8ff';
@@ -25,7 +25,14 @@ export class Musician {
     this.animTime += dt;
     if (this.stateTimer > 0) {
       this.stateTimer -= dt;
-      if (this.stateTimer <= 0 && (this.state === 'blocking' || this.state === 'damage')) {
+      if (
+        this.stateTimer <= 0 &&
+        (this.state === 'blocking' ||
+          this.state === 'blocking_front' ||
+          this.state === 'blocking_rear' ||
+          this.state === 'jumping' ||
+          this.state === 'damage')
+      ) {
         this.state = 'idle';
       }
     }
@@ -40,15 +47,24 @@ export class Musician {
     let alpha = 1;
     let damageFlash = 0;
 
-    if (this.state === 'idle') {
-      offsetY = Math.sin(t * 3.2) * 3.5 - beatPulse * 4;
-      bodyTilt = Math.sin(t * 2.1) * 0.03;
+    if (this.state === 'idle' || this.state === 'playing') {
+      offsetY = Math.sin(t * 3.2) * 3.5 - beatPulse * 5;
+      bodyTilt = Math.sin(t * 2.1) * 0.035;
       guitarAngle = -0.35 + Math.sin(t * 3.2) * 0.06;
-    } else if (this.state === 'blocking') {
-      offsetX = 6;
+    } else if (this.state === 'blocking' || this.state === 'blocking_front') {
+      offsetX = 7;
       offsetY = -beatPulse * 3;
-      bodyTilt = 0.09;
+      bodyTilt = 0.1;
       guitarAngle = -0.05;
+    } else if (this.state === 'blocking_rear') {
+      offsetX = -7;
+      offsetY = -beatPulse * 3;
+      bodyTilt = -0.1;
+      guitarAngle = -0.55;
+    } else if (this.state === 'jumping') {
+      offsetY = -28;
+      bodyTilt = 0.08;
+      guitarAngle = -0.9;
     } else if (this.state === 'damage') {
       offsetX = -10 + Math.sin(t * 50) * 5;
       offsetY = 3;
@@ -186,15 +202,25 @@ export class Musician {
 
     ctx.restore();
 
-    // Blocking shield arc
-    if (this.state === 'blocking') {
+    // Blocking shield arc (separate front vs rear)
+    if (this.state === 'blocking' || this.state === 'blocking_front') {
       ctx.save();
       ctx.strokeStyle = this.shieldColor;
       ctx.shadowColor = this.shieldColor;
-      ctx.shadowBlur = 18;
+      ctx.shadowBlur = 20;
       ctx.lineWidth = 5;
       ctx.beginPath();
-      ctx.arc(28, -4, 56, -Math.PI * 0.42, Math.PI * 0.42);
+      ctx.arc(30, -4, 58, -Math.PI * 0.44, Math.PI * 0.44);
+      ctx.stroke();
+      ctx.restore();
+    } else if (this.state === 'blocking_rear') {
+      ctx.save();
+      ctx.strokeStyle = '#ffbe3d';
+      ctx.shadowColor = '#ffbe3d';
+      ctx.shadowBlur = 20;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(-30, -4, 58, Math.PI * 0.56, Math.PI * 1.44);
       ctx.stroke();
       ctx.restore();
     }

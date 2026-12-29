@@ -3,9 +3,46 @@
  * Expanded in later phases with custom note charts, enemies, and visual themes.
  */
 export const LEVELS = [
-  { id: 1, name: 'Neon Pulse', bpm: 96, travelTime: 2.4, noteCount: 16, accent: '#38e8ff', bgTop: '#0d1b3a' },
-  { id: 2, name: 'Synth Alley', bpm: 104, travelTime: 2.2, noteCount: 20, accent: '#a855f7', bgTop: '#1f103a' },
-  { id: 3, name: 'Laser Grid', bpm: 112, travelTime: 2.1, noteCount: 24, accent: '#ff4fa3', bgTop: '#330f2d' },
+  {
+    id: 1,
+    name: 'Concert Stage',
+    theme: 'concert',
+    bpm: 84,
+    travelTime: 3.0,
+    noteCount: 16,
+    accent: '#38e8ff',
+    bgTop: '#120f38',
+    obstacles: [
+      { type: 'speaker', x: 320, y: 278, width: 62, height: 145 },
+      { type: 'speaker', x: 760, y: 278, width: 62, height: 145 },
+    ],
+  },
+  {
+    id: 2,
+    name: 'The Duel',
+    theme: 'duel',
+    bpm: 104,
+    travelTime: 2.2,
+    noteCount: 20,
+    accent: '#ff4fa3',
+    bgTop: '#2b0f4a',
+    obstacles: [
+      { type: 'saw', x: 520, y: 245, radius: 38 },
+    ],
+  },
+  {
+    id: 3,
+    name: 'The Festival',
+    theme: 'festival',
+    bpm: 112,
+    travelTime: 2.1,
+    noteCount: 24,
+    accent: '#ffbe3d',
+    bgTop: '#331438',
+    obstacles: [
+      { type: 'fire', x: 520, y: 372 },
+    ],
+  },
   { id: 4, name: 'Emerald Drift', bpm: 118, travelTime: 2.0, noteCount: 28, accent: '#34f5a5', bgTop: '#0b2c2a' },
   { id: 5, name: 'Solar Flare', bpm: 124, travelTime: 1.9, noteCount: 32, accent: '#ffbe3d', bgTop: '#362109' },
   { id: 6, name: 'Frost Byte', bpm: 130, travelTime: 1.8, noteCount: 34, accent: '#60f0ff', bgTop: '#0b2438' },

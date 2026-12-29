@@ -28,17 +28,32 @@ export class Renderer {
     const h = CONFIG.CANVAS_HEIGHT;
     const level = state.level;
 
-    // Stage concert background
+    // Stage concert background (unique per level theme)
+    const theme = level?.theme || 'concert';
     const bg = ctx.createLinearGradient(0, 0, 0, h);
     bg.addColorStop(0, level ? level.bgTop : '#120f38');
-    bg.addColorStop(0.55, '#1d144d');
+    bg.addColorStop(0.55, theme === 'duel' ? '#2e1054' : theme === 'festival' ? '#4a1c3f' : '#1d144d');
     bg.addColorStop(1, '#09061d');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
     // Subtle beat pulse grid
     const pulse = state.beatPulse || 0;
-    this._drawConcertStage(ctx, w, h, pulse, level ? level.accent : '#38e8ff');
+    const animTime = state.songTime || 0;
+    this._drawStageTheme(ctx, w, h, pulse, level ? level.accent : '#38e8ff', theme, animTime);
+
+    // Static & dynamic stage obstacles
+    if (level && Array.isArray(level.obstacles)) {
+      for (const ob of level.obstacles) {
+        if (ob.type === 'speaker') {
+          this._drawSpeakerStack(ctx, ob.x, ob.y, ob.width, ob.height, pulse, true);
+        } else if (ob.type === 'saw') {
+          this._drawRotatingSaw(ctx, ob.x, ob.y, ob.radius, animTime);
+        } else if (ob.type === 'fire') {
+          this._drawCampfire(ctx, ob.x, ob.y, animTime, pulse);
+        }
+      }
+    }
 
     // Lanes
     for (let i = 0; i < CONFIG.LANE_COUNT; i++) {
@@ -149,18 +164,140 @@ export class Renderer {
     ctx.globalAlpha = 1;
   }
 
-  _drawConcertStage(ctx, w, h, pulse, accent) {
-    // Giant glowing neon musical note backdrop behind stage
+  _drawStageTheme(ctx, w, h, pulse, accent, theme, animTime) {
+    // Theme-specific backdrop element
+    if (theme === 'duel') {
+      // Crossed neon duel beams & glowing bolt
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 79, 163, 0.25)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.25, 0);
+      ctx.lineTo(w * 0.75, h * 0.85);
+      ctx.moveTo(w * 0.75, 0);
+      ctx.lineTo(w * 0.25, h * 0.85);
+      ctx.stroke();
+
+      ctx.font = '800 180px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.strokeStyle = 'rgba(168, 85, 247, 0.32)';
+      ctx.shadowColor = '#a855f7';
+      ctx.shadowBlur = 24 + pulse * 14;
+      ctx.strokeText('⚡', w * 0.5, 210);
+      ctx.restore();
+    } else if (theme === 'festival') {
+      // Ferris wheel silhouette in background
+      ctx.save();
+      const fx = w * 0.8;
+      const fy = 220;
+      ctx.strokeStyle = 'rgba(255, 190, 61, 0.32)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(fx, fy, 88, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let i = 0; i < 8; i++) {
+        const a = animTime * 0.4 + (Math.PI * 2 * i) / 8;
+        ctx.beginPath();
+        ctx.moveTo(fx, fy);
+        ctx.lineTo(fx + Math.cos(a) * 88, fy + Math.sin(a) * 88);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Festive string lights
+      ctx.save();
+      for (let x = 40; x < w; x += 65) {
+        const y = 78 + Math.sin((x / w) * Math.PI) * 28;
+        ctx.fillStyle = x % 130 === 0 ? '#ffbe3d' : '#ff4fa3';
+        ctx.beginPath();
+        ctx.arc(x, y, 5 + pulse * 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    } else {
+      // Default Concert Stage giant neon musical note backdrop
+      ctx.save();
+      ctx.font = '800 220px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.strokeStyle = `${accent}38`;
+      ctx.lineWidth = 6;
+      ctx.shadowColor = accent;
+      ctx.shadowBlur = 28 + pulse * 16;
+      ctx.strokeText('♫', w * 0.5, 220);
+      ctx.restore();
+    }
+
+    this._drawConcertStage(ctx, w, h, pulse, accent, theme !== 'concert');
+  }
+
+  _drawRotatingSaw(ctx, x, y, radius, time) {
     ctx.save();
-    ctx.font = '800 220px "Segoe UI", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.strokeStyle = 'rgba(255, 79, 163, 0.22)';
-    ctx.lineWidth = 6;
+    ctx.translate(x, y);
+    ctx.rotate(time * 2.8);
+    ctx.fillStyle = '#c8d0e8';
+    ctx.strokeStyle = '#ff4fa3';
+    ctx.lineWidth = 2.5;
     ctx.shadowColor = '#ff4fa3';
-    ctx.shadowBlur = 28 + pulse * 16;
-    ctx.strokeText('♫', w * 0.5, 220);
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    const teeth = 12;
+    for (let i = 0; i < teeth * 2; i++) {
+      const r = i % 2 === 0 ? radius : radius * 0.72;
+      const a = (Math.PI * i) / teeth;
+      if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#1b1d3d';
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 0.34, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
+  }
+
+  _drawCampfire(ctx, x, y, time, pulse) {
+    ctx.save();
+    const flicker = Math.sin(time * 12) * 5;
+    // Logs
+    ctx.strokeStyle = '#5c3a21';
+    ctx.lineWidth = 8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x - 24, y + 8);
+    ctx.lineTo(x + 24, y - 2);
+    ctx.moveTo(x + 24, y + 8);
+    ctx.lineTo(x - 24, y - 2);
+    ctx.stroke();
+
+    // Outer flame
+    ctx.fillStyle = '#ff6b2b';
+    ctx.shadowColor = '#ffbe3d';
+    ctx.shadowBlur = 22 + pulse * 10;
+    ctx.beginPath();
+    ctx.moveTo(x - 22, y);
+    ctx.quadraticCurveTo(x, y - 62 - flicker, x + 22, y);
+    ctx.closePath();
+    ctx.fill();
+
+    // Inner flame
+    ctx.fillStyle = '#ffdf5c';
+    ctx.beginPath();
+    ctx.moveTo(x - 11, y);
+    ctx.quadraticCurveTo(x, y - 38 + flicker * 0.5, x + 11, y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  _drawConcertStage(ctx, w, h, pulse, accent, skipDefaultNote = false) {
+    if (!skipDefaultNote) {
+      // Kept for direct calls
+    }
 
     // Overhead concert spotlights (blue & magenta cones)
     const spots = [
@@ -242,11 +379,11 @@ export class Renderer {
     }
   }
 
-  _drawSpeakerStack(ctx, x, y, width, height, pulse) {
+  _drawSpeakerStack(ctx, x, y, width, height, pulse, diamond = false) {
     ctx.save();
     ctx.fillStyle = '#1b1d3d';
-    ctx.strokeStyle = '#5c6bc0';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = diamond ? '#7c8cff' : '#5c6bc0';
+    ctx.lineWidth = diamond ? 2.5 : 2;
     ctx.beginPath();
     ctx.roundRect(x, y, width, height, 6);
     ctx.fill();
@@ -257,16 +394,32 @@ export class Renderer {
     for (let i = 1; i <= coneCount; i++) {
       const cy = y + step * i;
       const r = Math.min(width * 0.3, 18) + pulse * 2.5;
-      ctx.fillStyle = '#2d336b';
-      ctx.beginPath();
-      ctx.arc(x + width / 2, cy, r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#8be9fd';
-      ctx.globalAlpha = 0.45 + pulse * 0.35;
-      ctx.beginPath();
-      ctx.arc(x + width / 2, cy, r * 0.38, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 1;
+      if (diamond) {
+        ctx.fillStyle = '#8be9fd';
+        ctx.globalAlpha = 0.5 + pulse * 0.35;
+        ctx.beginPath();
+        ctx.moveTo(x + width / 2, cy - r);
+        ctx.lineTo(x + width / 2 + r * 0.85, cy);
+        ctx.lineTo(x + width / 2, cy + r);
+        ctx.lineTo(x + width / 2 - r * 0.85, cy);
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = '#c5f4ff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#2d336b';
+        ctx.beginPath();
+        ctx.arc(x + width / 2, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#8be9fd';
+        ctx.globalAlpha = 0.45 + pulse * 0.35;
+        ctx.beginPath();
+        ctx.arc(x + width / 2, cy, r * 0.38, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
     }
     ctx.restore();
   }

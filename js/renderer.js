@@ -79,6 +79,11 @@ export class Renderer {
     ctx.stroke();
     ctx.globalAlpha = 1;
 
+    // Musician character
+    if (state.musician) {
+      state.musician.draw(ctx, pulse, level ? level.accent : '#38e8ff');
+    }
+
     // Notes
     for (const note of state.notes) {
       if (!note.alive) continue;

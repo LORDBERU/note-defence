@@ -1,6 +1,7 @@
 import { CONFIG } from './config.js';
 import { LEVELS, buildLevelChart } from './levels.js';
 import { NoteEntity, Particle, FloatingText } from './entities.js';
+import { Musician } from './character.js';
 
 export class GameEngine {
   constructor({ renderer, audio, ui }) {
@@ -15,6 +16,7 @@ export class GameEngine {
     this.particles = [];
     this.floatingTexts = [];
     this.laneFlashes = [0, 0, 0, 0];
+    this.musician = new Musician(88, 305);
 
     this.songTime = 0;
     this.lastBeatIndex = -1;
@@ -46,6 +48,7 @@ export class GameEngine {
     this.particles = [];
     this.floatingTexts = [];
     this.laneFlashes = [0, 0, 0, 0];
+    this.musician = new Musician(88, 305);
 
     this.songTime = 0;
     this.lastBeatIndex = -1;
@@ -58,6 +61,7 @@ export class GameEngine {
     this.misses = 0;
 
     this.mode = 'playing';
+    this.musician.setState('idle');
     this.ui.showPlaying(this.level.id);
     this.ui.updateHud({
       level: this.level.id,
@@ -81,6 +85,7 @@ export class GameEngine {
   returnToMenu() {
     this.mode = 'menu';
     this.notes = [];
+    this.musician.setState('idle');
     this.ui.showMenu();
   }
 
@@ -112,6 +117,7 @@ export class GameEngine {
       this.score += isPerfect ? CONFIG.SCORES.PERFECT : CONFIG.SCORES.GOOD;
 
       this.audio.playHit(isPerfect ? 'PERFECT' : 'GOOD', lane);
+      this.musician.setState('blocking', 0.28, bestNote.color);
       this._spawnBurst(CONFIG.HIT_ZONE_X, hitY, bestNote.color, isPerfect ? 14 : 8);
       this.floatingTexts.push(
         new FloatingText(
@@ -125,6 +131,7 @@ export class GameEngine {
     } else {
       this.combo = 0;
       this.audio.playMiss();
+      this.musician.setState('damage', 0.3);
       this.floatingTexts.push(new FloatingText(CONFIG.HIT_ZONE_X, hitY - 28, 'MISS', '#ff4f6d'));
       this._syncHud();
     }
@@ -151,6 +158,7 @@ export class GameEngine {
 
   _finishLevel(cleared) {
     this.mode = cleared ? 'complete' : 'gameover';
+    this.musician.setState(cleared ? 'victory' : 'defeated');
     const total = this.hits + this.misses;
     const accuracy = total > 0 ? Math.round((this.hits / total) * 100) : 0;
     this.ui.showResult({
@@ -165,6 +173,7 @@ export class GameEngine {
 
   _update(dt) {
     this.beatPulse = Math.max(0, this.beatPulse - dt * 3.5);
+    this.musician.update(dt);
     for (let i = 0; i < this.laneFlashes.length; i++) {
       this.laneFlashes[i] = Math.max(0, this.laneFlashes[i] - dt * 6);
     }
@@ -211,6 +220,7 @@ export class GameEngine {
         this.combo = 0;
         this.hp = Math.max(0, this.hp - CONFIG.MISS_DAMAGE);
         this.audio.playMiss();
+        this.musician.setState('damage', 0.35);
         this.floatingTexts.push(new FloatingText(CONFIG.HIT_ZONE_X, note.y - 28, 'MISS', '#ff4f6d'));
         this._syncHud();
 

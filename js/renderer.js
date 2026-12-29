@@ -78,6 +78,12 @@ export class Renderer {
         } else if (ob.type === 'trap') {
           const active = Math.sin(animTime * 2.4 + ob.phase) > 0.35;
           this._drawHiddenTrap(ctx, ob.x, ob.y, active, animTime);
+        } else if (ob.type === 'laser') {
+          const active = Math.sin(animTime * 2.2 + ob.phase) > 0.1;
+          this._drawLaserBeam(ctx, w, ob.y, active, pulse);
+        } else if (ob.type === 'robot') {
+          const ry = ob.baseY + Math.sin(animTime * ob.speed) * ob.ampY;
+          this._drawRobotEnemy(ctx, ob.baseX, ry, pulse);
         } else if (ob.type === 'saw') {
           this._drawRotatingSaw(ctx, ob.x, ob.y, ob.radius, animTime);
         } else if (ob.type === 'fire') {
@@ -381,6 +387,28 @@ export class Renderer {
       ctx.fillText('✦', w * 0.5, 225);
       ctx.restore();
       return;
+    } else if (theme === 'cyber_fortress') {
+      // Armored metallic fortress walls & hexagonal grid
+      ctx.save();
+      ctx.fillStyle = '#141326';
+      ctx.strokeStyle = 'rgba(255, 79, 109, 0.25)';
+      ctx.lineWidth = 2;
+      for (let x = 0; x < w; x += 80) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      // Fortress blast door silhouette
+      ctx.fillStyle = '#23162b';
+      ctx.strokeStyle = '#ff4f6d';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(w * 0.36, 110, w * 0.28, h - 240, 12);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      return;
     } else if (theme === 'festival') {
       // Ferris wheel silhouette in background
       ctx.save();
@@ -469,6 +497,64 @@ export class Renderer {
     // Top turf accent
     ctx.fillStyle = '#4ad66d';
     ctx.fillRect(x + 4, y + 2, width - 8, 5);
+    ctx.restore();
+  }
+
+  _drawLaserBeam(ctx, w, y, active, pulse) {
+    ctx.save();
+    // Emitter nodes
+    ctx.fillStyle = '#2d1c33';
+    ctx.strokeStyle = '#ff4f6d';
+    ctx.lineWidth = 2;
+    ctx.fillRect(w - 28, y - 10, 28, 20);
+    ctx.strokeRect(w - 28, y - 10, 28, 20);
+
+    if (active) {
+      ctx.strokeStyle = '#ff4f6d';
+      ctx.shadowColor = '#ff4f6d';
+      ctx.shadowBlur = 18 + pulse * 10;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(220, y);
+      ctx.lineTo(w - 28, y);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#ffe5ec';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(220, y);
+      ctx.lineTo(w - 28, y);
+      ctx.stroke();
+    } else {
+      ctx.setLineDash([8, 12]);
+      ctx.strokeStyle = 'rgba(255, 79, 109, 0.25)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(220, y);
+      ctx.lineTo(w - 28, y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  _drawRobotEnemy(ctx, x, y, pulse) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = '#252942';
+    ctx.strokeStyle = '#ff4f6d';
+    ctx.lineWidth = 2.5;
+    ctx.shadowColor = '#ff4f6d';
+    ctx.shadowBlur = 12 + pulse * 8;
+    ctx.beginPath();
+    ctx.roundRect(-24, -22, 48, 44, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Glowing red visor eye
+    ctx.fillStyle = '#ff4f6d';
+    ctx.fillRect(-16, -6, 32, 9);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(-4, -4, 8, 5);
     ctx.restore();
   }
 

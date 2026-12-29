@@ -96,7 +96,22 @@ export const LEVELS = [
       { type: 'trap', x: 520, y: 395, phase: 0.7 },
     ],
   },
-  { id: 7, name: 'Crimson Rush', bpm: 136, travelTime: 1.75, noteCount: 38, accent: '#ff4f6d', bgTop: '#380d1d' },
+  {
+    id: 7,
+    name: 'Cyber Fortress',
+    theme: 'cyber_fortress',
+    bpm: 138,
+    travelTime: 1.7,
+    noteCount: 38,
+    accent: '#ff4f6d',
+    bgTop: '#1f0b18',
+    rapidAttacks: true,
+    obstacles: [
+      { type: 'laser', y: 175, phase: 0 },
+      { type: 'laser', y: 315, phase: 1.8 },
+      { type: 'robot', baseX: 700, baseY: 255, ampY: 55, speed: 2.4 },
+    ],
+  },
   { id: 8, name: 'Orbit Break', bpm: 142, travelTime: 1.65, noteCount: 42, accent: '#7c6cff', bgTop: '#17113b' },
   { id: 9, name: 'Overdrive', bpm: 150, travelTime: 1.55, noteCount: 46, accent: '#ff7a2f', bgTop: '#36160a' },
   { id: 10, name: 'Core Finale', bpm: 160, travelTime: 1.45, noteCount: 52, accent: '#f7ff58', bgTop: '#242309' },
@@ -121,6 +136,9 @@ export function buildLevelChart(level) {
     if (level.timedAttacks && (i + 1) % 4 === 0) {
       // Clockwork timed burst pause before next volley
       time += beatInterval * 1.75;
+    } else if (level.rapidAttacks && (i % 5 === 1 || i % 5 === 2)) {
+      // Rapid double-speed laser fortress attacks
+      time += beatInterval * 0.55;
     } else {
       time += beatInterval;
     }
